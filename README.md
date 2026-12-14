@@ -61,6 +61,7 @@ js/db.js            saving to the device (IndexedDB)
 js/ui.js            shared helpers: messages, undo, "are you sure?"
 tests/              automatic checks (npm test)
 FAMILY-GUIDE.md     one-page guide for the family
+FAMILY-TRIAL.md     2-week family trial checklist
 ```
 
 ## Updating the app
