@@ -1,0 +1,10 @@
+// Settings for Cloudflare. The Cloudflare project "family-meal-planner" is connected to this
+// GitHub repo, so every push to main runs `npx wrangler deploy`. This file makes sure that
+// deploys ONLY the recipe helper (worker/recipe-proxy.js), not the whole app.
+// The app itself is hosted on GitHub Pages, not here.
+{
+  "name": "family-meal-planner",
+  "main": "worker/recipe-proxy.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true
+}
