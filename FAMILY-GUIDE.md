@@ -9,6 +9,14 @@
 - 🥫 **Cupboard**: food we already have. *(Ready now.)*
 - 🛒 **Shopping**: what to buy. *(Ready now.)*
 
+## One phone does the planning
+
+There's no login. Each phone keeps its **own separate copy**, and changes don't pass between phones by themselves.
+
+- Pick **one main planner** with one phone. They do the recipes, calendar, cupboard and "Done shopping".
+- Everyone else: ask the main planner to add or change things. If you type them on your own phone, they won't appear on theirs.
+- Someone else doing the shop? The main planner sends them a backup (see **Backups** below), and they use **Add to what's on this phone**. It's a copy taken at that moment: later changes won't follow.
+
 ## Adding a recipe
 
 1. Tap **Recipes**, then **+ Add a recipe**.
@@ -116,11 +124,11 @@ Everything is saved **on your phone only**. Every week or two:
 
 You'll see a 💾 reminder if it's been more than 2 weeks.
 
-**New phone, or want the family's plans?** Get the backup file onto the phone, go to **More options**, tap **Choose a backup file**, then:
+**New phone, or need a copy of the main planner's plans?** Get the backup file onto the phone, go to **More options**, tap **Choose a backup file**, then:
 - **Add to what's on this phone**: keeps your stuff and adds theirs (use this for sharing).
 - **Replace everything on this phone**: for a new phone. You can undo it.
 
 ## Good to know
 
-- Your plans are saved **on your phone only**. Share them by sending a backup.
+- Your plans are saved **on your phone only**. Only the main planner's phone has the real plan. Others get a copy by backup.
 - The app updates itself. You'll see changes the second time you open it.
