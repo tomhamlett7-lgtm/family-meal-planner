@@ -11,11 +11,12 @@ import { UNITS, formatAmount, formatQty } from './units.js';
 import { buildRecipe } from './recipe-model.js';
 import { esc, toast, confirmBox, refresh } from './ui.js';
 import { backupReminderHtml } from './more.js';
+import { nutritionPanelHtml, showNutritionList, showFood } from './nutrition-view.js';
 
 const INTRO = 'Your family’s recipes. Add the meals you cook, then plan them on the Calendar.';
 
 export async function showRecipes(main, parts) {
-  const [mode, rawId] = parts;
+  const [mode, rawId, rawName] = parts;
   const id = rawId ? decodeURIComponent(rawId) : null;
   const startHash = location.hash;
   // If someone taps somewhere else while we're loading, don't draw the old screen.
@@ -27,11 +28,17 @@ export async function showRecipes(main, parts) {
     return;
   }
 
-  if ((mode === 'view' || mode === 'edit') && id) {
+  if (['view', 'edit', 'nutrition', 'food'].includes(mode) && id) {
     const recipe = await get('recipes', id);
     if (!stillHere()) return;
     if (!recipe) { location.replace('#recipes'); return; }
-    if (mode === 'view') return showRecipe(main, recipe);
+    if (mode === 'view') {
+      const foods = await getAll('foods');
+      if (stillHere()) showRecipe(main, recipe, foods);
+      return;
+    }
+    if (mode === 'nutrition') return showNutritionList(main, recipe);
+    if (mode === 'food' && rawName) return showFood(main, recipe, decodeURIComponent(rawName));
     const names = ingredientNames(await getAll('recipes'));
     if (stillHere()) showForm(main, recipe, names);
     return;
@@ -97,7 +104,7 @@ function showList(main, recipes) {
 
 // ---------- One recipe ----------
 
-function showRecipe(main, recipe) {
+function showRecipe(main, recipe, foods = []) {
   main.innerHTML = `
     <header class="page-head">
       <a class="back" href="#recipes">‹ All recipes</a>
@@ -122,6 +129,8 @@ function showRecipe(main, recipe) {
         ? `<p class="method">${esc(recipe.method)}</p>`
         : '<p class="muted">No steps written yet. Tap <strong>Change recipe</strong> to add some.</p>'}
     </section>
+
+    ${nutritionPanelHtml(recipe, foods)}
 
     <a class="btn btn-primary btn-block" href="#recipes/edit/${encodeURIComponent(recipe.id)}">Change recipe</a>
     <button type="button" class="btn btn-danger btn-block" id="delete">Delete recipe</button>`;

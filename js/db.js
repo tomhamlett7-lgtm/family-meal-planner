@@ -4,7 +4,7 @@
 // onupgradeneeded. Never delete or clear a store there: it would wipe family data.
 
 const DB_NAME = 'family-meal-planner';
-const DB_VERSION = 3; // 1: recipes · 2: + meals (calendar) · 3: + cupboard
+const DB_VERSION = 4; // 1: recipes · 2: + meals · 3: + cupboard · 4: + foods (nutrition info)
 
 let dbPromise = null;
 
@@ -22,6 +22,9 @@ function openDb() {
         }
         if (!db.objectStoreNames.contains('cupboard')) {
           db.createObjectStore('cupboard', { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains('foods')) {
+          db.createObjectStore('foods', { keyPath: 'id' });
         }
       };
       req.onsuccess = () => {
@@ -52,7 +55,7 @@ export const get = (store, id) => withStore(store, 'readonly', s => s.get(id));
 export const put = (store, item) => withStore(store, 'readwrite', s => s.put(item));
 export const remove = (store, id) => withStore(store, 'readwrite', s => s.delete(id));
 
-export const STORES = ['recipes', 'meals', 'cupboard'];
+export const STORES = ['recipes', 'meals', 'cupboard', 'foods'];
 
 // Everything, for a backup file.
 export async function readEverything() {

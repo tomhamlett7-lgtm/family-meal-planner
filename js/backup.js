@@ -5,7 +5,8 @@
 //   "app": "family-meal-planner",
 //   "backupVersion": 1,
 //   "exportedAt": "2026-12-14T15:00:00.000Z",
-//   "data": { "recipes": [...], "meals": [...], "cupboard": [...] }
+//   "data": { "recipes": [...], "meals": [...], "cupboard": [...], "foods": [...] }
+//   (foods = nutrition info, added later: older backups without it still work)
 // }
 
 import { isKey } from './dates.js';
@@ -19,7 +20,7 @@ export function makeBackup(data, now = new Date()) {
     app: APP_ID,
     backupVersion: BACKUP_VERSION,
     exportedAt: now.toISOString(),
-    data: { recipes: data.recipes ?? [], meals: data.meals ?? [], cupboard: data.cupboard ?? [] },
+    data: { recipes: data.recipes ?? [], meals: data.meals ?? [], cupboard: data.cupboard ?? [], foods: data.foods ?? [] },
   };
 }
 
@@ -43,6 +44,12 @@ function checkMeal(m) {
     isKey(m.cookDate) && isWhole(m.portions, 1, 100) && Array.isArray(m.eats) &&
     m.eats.every(e => e && isKey(e.date) && isWhole(e.portions, 1, 100));
 }
+function checkFood(f) {
+  const nums = f?.per100 && ['kcal', 'protein', 'carbs', 'fat'].every(k => typeof f.per100[k] === 'number' && f.per100[k] >= 0);
+  const weights = f?.weights === undefined || (typeof f.weights === 'object' && f.weights !== null &&
+    Object.values(f.weights).every(v => typeof v === 'number' && v > 0));
+  return f && isText(f.id) && isText(f.name) && (f.basis === 'g' || f.basis === 'ml') && nums && weights;
+}
 function checkCupboard(c) {
   return c && isText(c.id) && isText(c.name) && isAmount(c.amount) && unitOk(c.amount, c.unit);
 }
@@ -64,20 +71,21 @@ export function readBackup(text) {
     recipes: file.data.recipes ?? [],
     meals: file.data.meals ?? [],
     cupboard: file.data.cupboard ?? [],
+    foods: file.data.foods ?? [],
   };
-  const checks = { recipes: checkRecipe, meals: checkMeal, cupboard: checkCupboard };
+  const checks = { recipes: checkRecipe, meals: checkMeal, cupboard: checkCupboard, foods: checkFood };
   for (const [store, check] of Object.entries(checks)) {
     if (!Array.isArray(data[store])) return { ok: false, error: `The backup’s ${store} section is damaged.` };
     const bad = data[store].findIndex(x => !check(x));
     if (bad !== -1) {
-      return { ok: false, error: `The backup has a damaged entry in ${store} (number ${bad + 1}), so nothing was restored.` };
+      return { ok: false, error: `The backup has a damaged entry in ${store === 'foods' ? 'food info' : store} (number ${bad + 1}), so nothing was restored.` };
     }
   }
   return {
     ok: true,
     data,
     exportedAt: file.exportedAt,
-    counts: { recipes: data.recipes.length, meals: data.meals.length, cupboard: data.cupboard.length },
+    counts: { recipes: data.recipes.length, meals: data.meals.length, cupboard: data.cupboard.length, foods: data.foods.length },
   };
 }
 
@@ -85,7 +93,7 @@ export function readBackup(text) {
 // both, keep whichever was changed most recently.
 export function mergeData(current, incoming) {
   const out = {};
-  for (const store of ['recipes', 'meals', 'cupboard']) {
+  for (const store of ['recipes', 'meals', 'cupboard', 'foods']) {
     const byId = new Map((current[store] ?? []).map(x => [x.id, x]));
     for (const item of incoming[store] ?? []) {
       const mine = byId.get(item.id);

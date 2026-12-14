@@ -74,6 +74,18 @@ At the top of the Calendar you'll sometimes see **🧽 Wrap up**:
 - **Did you cook these?** Tap **Cooked it**, or **Change** if plans changed.
 - **Spare portions:** tap **Plan them** to pick a day to eat them (next week is fine), or **They've gone** if they're eaten or binned.
 
+## Nutrition (optional)
+
+Open a recipe and look for **Per portion (estimate)**. To set it up:
+
+1. Tap **Add nutrition info** (or **Nutrition info for ingredients**).
+2. Tap an ingredient marked **Needs info**.
+3. Tap **Search** and pick the product most like what you buy, **or** copy the "per 100 g" numbers from the packet.
+4. If it asks what "1 tin" or "1 whole" weighs, check the packet or weigh one. Leave it empty if you're not sure.
+5. Tap **Save**. You only do each ingredient once: every recipe using it updates.
+
+These are **rough estimates**, not exact. If something isn't counted, the recipe page says so.
+
 ## Changing or deleting recipes
 
 Tap a recipe, then **Change recipe** or **Delete recipe**.

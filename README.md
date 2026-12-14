@@ -15,7 +15,7 @@ Tabs: **Recipes · Calendar · Cupboard · Shopping**.
 | 4 | Cupboard (switches on the shopping-list subtraction) | ✅ Done |
 | 5 | Install on phone, works offline, backup/restore file | ✅ Done |
 | 6 | Wrap up: "Cooked it" takes ingredients out of the cupboard; spare portions carry over | ✅ Done |
-| 7 | Macros (estimates) | Later |
+| 7 | Macros (estimates) | ✅ Done |
 
 ## Try it on your computer
 
@@ -56,6 +56,9 @@ js/cupboard-model.js checks a cupboard item; tops up same name + same unit
 js/backup.js        backup files: make, check (all-or-nothing), merge
 js/more.js          "More options" page: install, back up, restore
 js/wrapup.js        Cooked it / undo, put shopping in the cupboard, Wrap up list
+js/nutrition.js     nutrition estimate maths + checks (no screens, tested)
+js/nutrition-view.js nutrition screens (inside the Recipes tab)
+js/off.js           Open Food Facts search (needs signal)
 js/units.js         units, safe conversions, reading amounts like "1 1/2"
 js/db.js            saving to the device (IndexedDB)
 js/ui.js            shared helpers: messages, undo, "are you sure?"
@@ -70,6 +73,10 @@ Push to GitHub and the live site updates in a minute or two. Phones that already
 
 **If you add a new file** (e.g. a new `js/` file), add it to the `FILES` list in `sw.js` so it's saved for offline use.
 
+## Credits
+
+Nutrition search uses [Open Food Facts](https://world.openfoodfacts.org) (free, no key). Their data is under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/), so the credit line on the search screen must stay. Be gentle with their servers: the app only searches when someone taps Search.
+
 ## Rules the code follows
 
 - **Units:** only converts within the same kind (g↔kg, ml↔litres, tsp/tbsp↔ml using UK 5 ml / 15 ml spoons). Never weight↔volume, never "1 onion"↔grams.
@@ -78,7 +85,8 @@ Push to GitHub and the live site updates in a minute or two. Phones that already
 - **Cupboard:** items are name + amount + unit, or "some" (amount unknown). Adding the same name in the same unit tops up the existing item; a different unit stays a separate line. **Cooked it** takes the meal's scaled ingredients out (same unit rules; "some" items are flagged, not changed) and remembers what it took so it can be undone. **Done shopping** puts ticked items in the cupboard.
 - **Cooked meals** (with a `cooked` record) are left off the shopping list: their food was already bought and used.
 - **Wrap up** (top of Calendar, last 14 days): past meals not marked cooked, and cooked meals with spare portions ("Plan them" adds an eat day; "They've gone" sets portions made = portions eaten).
+- **Nutrition = ESTIMATES**, always labelled. "Food info" is stored once per ingredient name (per 100 g or 100 ml) and shared by all recipes. Only exact conversions are used (g↔kg, ml↔tsp/tbsp/l); tins, whole items, ml→g etc. need a weight the family confirms, otherwise that ingredient is listed as "Doesn't include". Sanity checks: each nutrient ≤ 100 g per 100 g, kcal ≤ 950, protein+carbs+fat ≤ 100.
 - **Backups:** one JSON file with recipes, meals and cupboard. A restore checks the WHOLE file first and refuses it if anything is damaged (no half restores), then writes it all in one go. Both "Add to what's on this phone" (keeps the newest version of each item) and "Replace everything" keep a copy of the old data so the restore can be undone. A reminder banner shows if there's been no backup for 14 days.
 - **Dates:** stored as plain text like `2026-12-14`, so British Summer Time can't move a meal to the wrong day (tested).
-- **Data safety:** `db.js` only ever adds storage, never deletes it (v2 added `meals`, v3 added `cupboard`; each upgrade keeps existing data, tested). The app asks the browser to keep data permanently. Half-typed recipes are kept as drafts.
+- **Data safety:** `db.js` only ever adds storage, never deletes it (v2 added `meals`, v3 `cupboard`, v4 `foods`; each upgrade keeps existing data, tested). The app asks the browser to keep data permanently. Half-typed recipes are kept as drafts.
 - **Where data lives:** on each phone separately. To share, send a backup and the other person restores it with "Add to what's on this phone".

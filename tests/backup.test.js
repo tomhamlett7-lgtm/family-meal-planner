@@ -8,6 +8,8 @@ const data = {
   meals: [{ id: 'm1', recipeId: 'r1', recipeName: 'Chilli', cookDate: '2026-12-15', portions: 8,
     eats: [{ date: '2026-12-15', portions: 4 }, { date: '2026-12-16', portions: 4 }], updatedAt: '2026-12-01T00:00:00Z' }],
   cupboard: [{ id: 'c1', name: 'Rice', amount: null, unit: '', updatedAt: '2026-12-01T00:00:00Z' }],
+  foods: [{ id: 'beef', name: 'Beef', basis: 'g', per100: { kcal: 200, protein: 20, carbs: 0, fat: 10 },
+    weights: { pack: 500 }, source: { type: 'packet', label: '' }, updatedAt: '2026-12-01T00:00:00Z' }],
 };
 
 test('a backup survives a round trip exactly', () => {
@@ -15,7 +17,7 @@ test('a backup survives a round trip exactly', () => {
   const r = readBackup(text);
   assert.equal(r.ok, true);
   assert.deepEqual(r.data, data);
-  assert.deepEqual(r.counts, { recipes: 1, meals: 1, cupboard: 1 });
+  assert.deepEqual(r.counts, { recipes: 1, meals: 1, cupboard: 1, foods: 1 });
   assert.equal(r.exportedAt, '2026-12-14T12:00:00.000Z');
 });
 
@@ -49,9 +51,17 @@ test('rejects a damaged backup completely (no half restores)', () => {
 test('a backup with a missing section is fine (treated as empty)', () => {
   const b = makeBackup(data);
   delete b.data.cupboard;
+  delete b.data.foods; // backups from before nutrition was added
   const r = readBackup(JSON.stringify(b));
   assert.equal(r.ok, true);
   assert.deepEqual(r.data.cupboard, []);
+  assert.deepEqual(r.data.foods, []);
+});
+
+test('rejects damaged food info', () => {
+  const b = makeBackup(data);
+  b.data.foods = [{ ...data.foods[0], per100: { kcal: 'lots' } }];
+  assert.match(readBackup(JSON.stringify(b)).error, /damaged entry in food info/);
 });
 
 test('merge keeps everything and the newest version of shared items', () => {
