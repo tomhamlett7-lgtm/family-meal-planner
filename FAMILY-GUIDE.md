@@ -16,6 +16,7 @@ There's no login. Each phone keeps its **own separate copy**, and changes don't 
 - Pick **one main planner** with one phone. They do the recipes, calendar, cupboard and "Done shopping".
 - Everyone else: ask the main planner to add or change things. If you type them on your own phone, they won't appear on theirs.
 - Someone else doing the shop? The main planner sends them a backup (see **Backups** below), and they use **Add to what's on this phone**. It's a copy taken at that moment: later changes won't follow.
+- **Stand-in shopper: don't tap "Done shopping" on your phone.** It only fills *your* phone's cupboard, not the main planner's. Just tick items off as you go. When you're home, the main planner taps **Done shopping** on their phone (on the same dates you shopped for).
 
 ## Adding a recipe
 
@@ -61,7 +62,7 @@ The shopping list then takes it off. When something runs out, tap it and choose 
 1. Tap **Shopping**.
 2. Pick **Rest of this week** or **Next week**. (Other dates: tap **More options**.)
 3. In the shop, tap each item as it goes in the trolley. It gets a tick and moves to the bottom.
-4. When you're home, tap **Done shopping: put these in the cupboard**.
+4. When you're home, tap **Done shopping: put these in the cupboard**. (Only the main planner does this. If someone else shopped, the main planner taps it on their phone.)
 5. Check the **Check you have these** list (things like salt).
 
 Good to know:
