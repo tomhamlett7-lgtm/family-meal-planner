@@ -99,8 +99,10 @@ These are **rough estimates**, not exact. If something isn't counted, the recipe
 
 On **Recipes**, tap **📥 Import**, then either:
 - **🌐 From a website:** paste the recipe's link and tap **Get recipe**.
-- **📷 From a cookbook:** tap **Take or choose a photo**. Lay the book flat, in good light. The first time takes a little longer and needs signal.
+- **📷 From a cookbook:** tap **Take or choose a photo**. Lay the book flat, in good light, and fill the photo with just that recipe (not the facing page). The first time takes a little longer and needs signal.
 - **📋 Paste text:** paste a recipe from anywhere and tap **Turn into a recipe**.
+
+For photos and pasted text, you'll see **Check the sorting** first: the name, ingredients and method in separate boxes. Anything in the wrong box? Cut it and paste it into the right one. The intro and cooking times go under **Left out** and aren't saved. Tap **Looks right: fill in the recipe**.
 
 The recipe form then opens, filled in. **Check it before saving**: the yellow box at the top says what to look at. If it says "cup isn't a fixed size", pick a unit and amount yourself.
 

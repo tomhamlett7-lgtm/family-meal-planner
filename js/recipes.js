@@ -25,7 +25,7 @@ export async function showRecipes(main, parts) {
 
   if (mode === 'import') {
     const recipes = await getAll('recipes');
-    if (stillHere()) showImport(main, ingredientNames(recipes));
+    if (stillHere()) showImport(main, ingredientNames(recipes), rawId);
     return;
   }
 

@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseIngredientLine, parseServes, parseRecipeText, recipeFromWebData } from '../js/import-parse.js';
+import { readFileSync } from 'node:fs';
+import {
+  parseIngredientLine, parseServes, parseRecipeText, recipeFromWebData,
+  sortRecipeText, recipeFromSorted, linesFromBlocks, layoutToText,
+} from '../js/import-parse.js';
+
+const fixture = name => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url)));
 
 const ing = (line, known) => {
   const r = parseIngredientLine(line, known);
@@ -151,4 +157,156 @@ test('website "makes 12 squares" uses 12, with a check warning', () => {
   const none = recipeFromWebData({ name: 'X', yield: '', ingredients: ['100g butter'] });
   assert.equal(none.serves, 4);
   assert.match(none.warnings[0], /we’ve put 4/);
+});
+
+// ---- Sorting real cookbook pages ------------------------------------------------------
+
+test('cookbook page: wrapped sentences, intro and page header are sorted properly', () => {
+  // What the photo reader gives for a typical single-column page (blank lines between blocks).
+  const s = sortRecipeText(`CHAPTER 3 - SOUPS
+
+A proper winter warmer. Use floury potatoes so it goes lovely
+and thick.
+
+Serves 6
+
+50g butter
+3 leeks, trimmed and sliced
+500g floury potatoes, peeled and diced
+1.2 litres vegetable stock
+100ml double cream
+
+Melt the butter in a large pan and add the leeks. Cover and sweat over a
+low heat for 10 minutes, stirring now and then, until soft but not
+coloured.
+
+‘Add the potatoes and stock, bring to the boil, then simmer for 20
+minutes until the potatoes are tender. Blend until smooth.
+
+57`, { title: 'Leek & Potato Soup' });
+  assert.equal(s.name, 'Leek & Potato Soup');
+  assert.equal(s.serves, 6);
+  assert.deepEqual(s.ingredients, ['50g butter', '3 leeks, trimmed and sliced',
+    '500g floury potatoes, peeled and diced', '1.2 litres vegetable stock', '100ml double cream']);
+  const steps = s.method.split('\n');
+  assert.equal(steps.length, 2); // wrapped lines joined back into 2 steps
+  assert.match(steps[0], /^Melt the butter .* not coloured\.$/);
+  assert.match(steps[1], /^Add the potatoes/); // stray quote mark removed
+  assert.ok(s.leftOut.includes('CHAPTER 3 - SOUPS'));
+  assert.ok(s.leftOut.some(l => l.startsWith('A proper winter warmer') && l.endsWith('and thick.')));
+  assert.ok(!s.ingredients.some(l => /coloured|thick|57/.test(l))); // the old bug: line ends became ingredients
+});
+
+test('times, subheadings and junk are left out; wrapped ingredient lines are joined', () => {
+  const s = sortRecipeText(`Lemon Traybake
+Prep 15 mins | Cook 40 mins
+Makes 12
+
+Ingredients
+225g butter
+2 tbsp olive oil, plus extra for
+drizzling
+For the drizzle:
+175g sugar
+~ .
+
+Method
+1. Preheat the oven to 180C. Grease
+a tin.
+2. Bake for 35 minutes.`);
+  assert.equal(s.name, 'Lemon Traybake');
+  assert.equal(s.serves, 12);
+  assert.deepEqual(s.ingredients, ['225g butter', '2 tbsp olive oil, plus extra for drizzling', '175g sugar']);
+  assert.equal(s.method, '1. Preheat the oven to 180C. Grease a tin.\n2. Bake for 35 minutes.');
+  assert.ok(s.leftOut.includes('For the drizzle:'));
+  assert.ok(s.leftOut.some(l => /^Prep 15 mins/.test(l)));
+});
+
+test('method printed before the ingredients is still the method', () => {
+  const s = sortRecipeText(`Quick Omelette
+
+Beat the eggs with a pinch of salt. Melt the butter in a small
+frying pan and pour in the eggs.
+
+2 eggs
+10g butter`);
+  assert.deepEqual(s.ingredients, ['2 eggs', '10g butter']);
+  assert.match(s.method, /^Beat the eggs .* pour in the eggs\.$/);
+  assert.deepEqual(s.leftOut, []);
+});
+
+test('ingredients printed as a table (amounts, then foods) are matched back up', () => {
+  const s = sortRecipeText(`Pancakes
+
+100g
+2
+300ml
+
+plain flour
+eggs
+milk
+
+Whisk everything together and fry.`);
+  assert.deepEqual(s.ingredients, ['100g plain flour', '2 eggs', '300ml milk']);
+});
+
+test('text pasted with no blank lines still splits ingredients from steps', () => {
+  const s = sortRecipeText(`Cheese on toast
+Serves 1
+2 slices bread
+50g cheddar
+Toast the bread. Top with cheese and grill until bubbling.`);
+  assert.equal(s.name, 'Cheese on toast');
+  assert.deepEqual(s.ingredients, ['2 slices bread', '50g cheddar']);
+  assert.equal(s.method, 'Toast the bread. Top with cheese and grill until bubbling.');
+});
+
+test('the checked boxes become a recipe', () => {
+  const r = recipeFromSorted({ name: 'toast', serves: null, ingredients: ['2 slices bread', '', '50g cheddar'], method: 'Toast it.\n\nEat it.' }, ['Cheddar']);
+  assert.equal(r.name, 'Toast');
+  assert.equal(r.serves, 4);
+  assert.deepEqual(r.ingredients.map(i => `${i.amount}|${i.unit}|${i.name}`), ['2||Bread', '50|g|Cheddar']);
+  assert.equal(r.method, 'Toast it.\nEat it.');
+  assert.ok(r.warnings.some(w => /slice/.test(w)));
+  assert.ok(r.warnings.some(w => /how many it feeds/.test(w)));
+});
+
+// ---- Photo layout (real photo-reader output for generated cookbook pages) ---------------
+
+test('two-column page is read column by column, not straight across', () => {
+  const { text } = layoutToText(linesFromBlocks(fixture('ocr-two-col').blocks));
+  // Read straight across, this came out as "1 thsp olive oil Heat the oil in a large…"
+  assert.ok(!text.split('\n').some(l => /oil Heat|sausages sausages/.test(l)));
+  const s = sortRecipeText(text);
+  assert.equal(s.ingredients.length, 9);
+  assert.equal(s.ingredients[0], '1 thsp olive oil');
+  assert.equal(s.ingredients[8], 'salt and black pepper');
+  const steps = s.method.split('\n');
+  assert.equal(steps.length, 3);
+  assert.match(steps[2], /^Pour in the tomatoes.*serve with mash\.$/);
+  assert.equal(s.serves, 4);
+  assert.ok(s.leftOut.some(l => l.startsWith('This is the dish')));
+});
+
+test('two columns with headings and numbered steps', () => {
+  const { text } = layoutToText(linesFromBlocks(fixture('ocr-numbered-headings').blocks));
+  const s = sortRecipeText(text, { title: 'Lemon Drizzle Traybake' });
+  assert.equal(s.name, 'Lemon Drizzle Traybake');
+  assert.equal(s.serves, 12);
+  assert.equal(s.ingredients.length, 9);
+  assert.ok(!s.ingredients.includes('For the drizzle'));
+  assert.deepEqual(s.method.split('\n').map(l => l.slice(0, 3)), ['1. ', '2. ', '3. ']);
+});
+
+test('the biggest words on the page become the name', () => {
+  const line = (text, x0, y0, x1, y1) => ({ text, conf: 95, bbox: { x0, y0, x1, y1 },
+    words: text.split(' ').map((w, i, a) => ({ text: w, bbox: { x0: x0 + (i * (x1 - x0)) / a.length, y0, x1: x0 + ((i + 1) * (x1 - x0)) / a.length - 8, y1 } })) });
+  const lines = [line('SOUPS', 50, 20, 120, 38), line('Serves 4', 50, 200, 150, 218), line('2 onions', 50, 240, 150, 258)];
+  // The big title was missed by the normal read, but found by the shrunk read.
+  const big = [line('Onion Soup', 50, 80, 600, 140)];
+  const r = layoutToText(lines, big);
+  assert.equal(r.title, 'Onion Soup');
+  assert.equal(sortRecipeText(r.text, r).name, 'Onion Soup');
+  // A big-text line on top of something already read is ignored.
+  assert.equal(layoutToText(lines, [line('S0UPS', 50, 20, 120, 38)]).title, '');
 });

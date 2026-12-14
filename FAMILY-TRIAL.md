@@ -18,7 +18,8 @@ Tick when it works without help. Note anything else.
 **Add recipes (Recipes → 📥 Import)**
 - [ ] They find **📥 Import** without asking.
 - [ ] **Website:** the link works first time. Note any sites that say "couldn't find a recipe" or "wouldn't let us in".
-- [ ] **Cookbook photo:** the text comes out mostly right. Note which books or page layouts come out messy (two columns, curved pages, text over pictures).
+- [ ] **Cookbook photo:** on **Check the sorting**, the name, ingredients and method land in the right boxes. Note which books or page layouts come out messy (curved pages, text over pictures, three columns).
+- [ ] They understand **Check the sorting** and move things between boxes, rather than giving up.
 - [ ] If the photo is messy, do they try the phone's own text copy (the tip on the Import screen)?
 - [ ] They actually **check the form** before saving: read the yellow box, pick units for "cup" lines, fix wrong amounts.
 - [ ] Watch for imported names that don't match ones you already use (e.g. "Red onions" next to "Onion"). These split the shopping list.

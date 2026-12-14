@@ -1,12 +1,15 @@
 // #recipes/import: bring a recipe in from a website, a cookbook photo, or pasted text.
+// Photos and pasted text first go to #recipes/import/check, where the text is shown
+// sorted into boxes (name, ingredients, method, left out) so mistakes are easy to move.
 // Every route ends the same way: the normal recipe form opens, filled in, to CHECK.
 
-import { parseRecipeText, recipeFromWebData } from './import-parse.js';
+import { sortRecipeText, recipeFromSorted, recipeFromWebData } from './import-parse.js';
 import { readPhoto } from './photo-read.js';
 import { fetchWebRecipe, websiteImportReady } from './web-import.js';
 import { esc, confirmBox } from './ui.js';
 
 const DRAFT_KEY = 'draft:recipe:new';
+const SORTED_KEY = 'import:sorted'; // kept for this visit only, so the back button doesn't lose it
 
 // Put the result into the "new recipe" draft and open the form.
 async function openInForm(parsed, source) {
@@ -28,7 +31,17 @@ async function openInForm(parsed, source) {
   location.hash = '#recipes/new';
 }
 
-export function showImport(main, knownNames) {
+function goToCheck(sorted, source) {
+  sessionStorage.setItem(SORTED_KEY, JSON.stringify({ ...sorted, source }));
+  location.hash = '#recipes/import/check';
+}
+
+export function showImport(main, knownNames, step) {
+  if (step === 'check') {
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(SORTED_KEY)); } catch { /* ignore */ }
+    if (saved) return showCheck(main, saved, knownNames);
+  }
   const webReady = websiteImportReady();
   main.innerHTML = `
     <header class="page-head">
@@ -57,7 +70,7 @@ export function showImport(main, knownNames) {
         Take or choose a photo
         <input type="file" id="photo" accept="image/*" class="visually-hidden">
       </label>
-      <p class="hint">Flat page, good light, one recipe at a time. The photo stays on your phone.</p>
+      <p class="hint">Flat page, good light, one recipe at a time. Fill the photo with the recipe and leave out the facing page. The photo stays on your phone.</p>
       <div id="photo-msg" aria-live="polite"></div>
       <details class="more">
         <summary>Tip: your phone’s camera may read it better</summary>
@@ -86,8 +99,7 @@ export function showImport(main, knownNames) {
       main.querySelector('#text-msg').innerHTML = '<p class="warn-text">Paste some recipe text first.</p>';
       return;
     }
-    const source = textBox.dataset.source ?? '';
-    await openInForm(parseRecipeText(textBox.value, knownNames), source);
+    goToCheck(sortRecipeText(textBox.value), '');
   });
 
   main.querySelector('#photo').addEventListener('change', async e => {
@@ -101,16 +113,12 @@ export function showImport(main, knownNames) {
       msg.innerHTML = `<p>${esc(text)}</p><progress max="1" value="${frac}" class="progress"></progress>`;
     };
     try {
-      const text = await readPhoto(file, show);
+      const { text, title } = await readPhoto(file, show);
       if (!text.trim()) {
         msg.innerHTML = '<p class="warn-text">Couldn’t find any text in that photo. Try a clearer, flatter photo, or the tip below.</p>';
         return;
       }
-      // Put the text in the paste box, so they can tidy it before turning it into a recipe.
-      textBox.value = text.trim();
-      textBox.dataset.source = 'Cookbook photo';
-      msg.innerHTML = '<p class="notice">Done! The text is in the box below. Fix anything that looks wrong, then tap <strong>Turn into a recipe</strong>.</p>';
-      textBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      goToCheck(sortRecipeText(text, { title }), 'Cookbook photo');
     } catch {
       msg.innerHTML = '<p class="warn-text">Couldn’t read that photo. The first time needs signal to set up. Or try the tip below.</p>';
     } finally {
@@ -131,5 +139,55 @@ export function showImport(main, knownNames) {
     if (!res.ok) { msg.innerHTML = `<p class="warn-text">${esc(res.error)}</p>`; return; }
     msg.innerHTML = '';
     await openInForm(recipeFromWebData(res.recipe, knownNames), res.recipe.url);
+  });
+}
+
+// Step 2 for photos and pasted text: the text sorted into boxes, to check and fix.
+function showCheck(main, saved, knownNames) {
+  const rows = n => Math.min(14, Math.max(4, n + 1));
+  const ingText = (saved.ingredients ?? []).join('\n');
+  const leftOut = saved.leftOut ?? [];
+  main.innerHTML = `
+    <header class="page-head">
+      <a class="back" href="#recipes/import">‹ Start again</a>
+      <h1>Check the sorting</h1>
+      <p class="intro">We’ve split the recipe into parts. Something in the wrong box? Cut it and paste it into the right one.</p>
+    </header>
+    <form id="check-form" class="sort-check">
+      <label class="field">
+        <span class="label">Recipe name</span>
+        <input id="c-name" type="text" value="${esc(saved.name ?? '')}" placeholder="e.g. Chilli con carne" autocomplete="off">
+      </label>
+      <label class="field">
+        <span class="label">Ingredients <span class="muted">(one per line)</span></span>
+        <textarea id="c-ing" rows="${rows(saved.ingredients?.length ?? 0)}" placeholder="e.g. 500g minced beef">${esc(ingText)}</textarea>
+      </label>
+      <label class="field">
+        <span class="label">Method</span>
+        <textarea id="c-method" rows="${rows(Math.ceil((saved.method ?? '').length / 34))}">${esc(saved.method ?? '')}</textarea>
+      </label>
+      <details class="more" ${leftOut.length ? '' : 'hidden'}>
+        <summary>Left out (${leftOut.length}): intro, cooking times, page headings</summary>
+        <p class="hint">This won’t be saved. Need any of it? Copy it into a box above.</p>
+        <textarea id="c-left" rows="${rows(Math.ceil(leftOut.join(' ').length / 34))}" aria-label="Left out text">${esc(leftOut.join('\n'))}</textarea>
+      </details>
+      <button class="btn btn-primary btn-block" type="submit">Looks right: fill in the recipe</button>
+      <p class="hint">Next you’ll see the normal recipe form to check amounts and units before saving.</p>
+    </form>`;
+
+  const form = main.querySelector('#check-form');
+  const read = () => ({
+    ...saved,
+    name: form.querySelector('#c-name').value,
+    ingredients: form.querySelector('#c-ing').value.split('\n'),
+    method: form.querySelector('#c-method').value,
+    leftOut: form.querySelector('#c-left').value.split('\n').filter(l => l.trim()),
+  });
+  // Keep their edits if they go back and forward.
+  form.addEventListener('input', () => sessionStorage.setItem(SORTED_KEY, JSON.stringify(read())));
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const now = read();
+    await openInForm(recipeFromSorted(now, knownNames), saved.source ?? '');
   });
 }

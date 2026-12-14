@@ -60,9 +60,11 @@ js/wrapup.js        Cooked it / undo, put shopping in the cupboard, Wrap up list
 js/nutrition.js     nutrition estimate maths + checks (no screens, tested)
 js/nutrition-view.js nutrition screens (inside the Recipes tab)
 js/off.js           Open Food Facts search (needs signal)
-js/import-parse.js  turns recipe text into a recipe to check (no screens, tested)
-js/import-view.js   the Import screen (website / photo / paste)
-js/photo-read.js    reads text from a photo on the phone (Tesseract.js)
+js/import-parse.js  sorts recipe text into name / ingredients / method, and uses a photo's
+                    layout to read two-column pages column by column (no screens, tested)
+js/import-view.js   the Import screen (website / photo / paste) and "Check the sorting"
+js/photo-read.js    reads text from a photo on the phone (Tesseract.js): a normal read
+                    plus a quick read of a shrunk copy to catch the big recipe name
 js/web-import.js    asks our recipe helper for a website's recipe
 js/config.js        settings: the recipe helper's web address
 vendor/             Tesseract.js files, copied unchanged (see vendor/…/README.md)
@@ -111,7 +113,7 @@ Nutrition search uses [Open Food Facts](https://world.openfoodfacts.org) (free, 
 - **Cooked meals** (with a `cooked` record) are left off the shopping list: their food was already bought and used.
 - **Wrap up** (top of Calendar, last 14 days): past meals not marked cooked, and cooked meals with spare portions ("Plan them" adds an eat day; "They've gone" sets portions made = portions eaten).
 - **Nutrition = ESTIMATES**, always labelled. "Food info" is stored once per ingredient name (per 100 g or 100 ml) and shared by all recipes. Only exact conversions are used (g↔kg, ml↔tsp/tbsp/l); tins, whole items, ml→g etc. need a weight the family confirms, otherwise that ingredient is listed as "Doesn't include". Sanity checks: each nutrient ≤ 100 g per 100 g, kcal ≤ 950, protein+carbs+fat ≤ 100.
-- **Importing recipes** always ends in the normal recipe form for a person to check, with a list of things to double-check. Never guessed: cups, fl oz, pints, handfuls (unit left blank). Exact: oz and lb → grams. Ranges ("2-3") use the larger amount. "400g tin X" counts as 1 tin. If the family already uses a name for a food ("Onion" for "onions"), the import uses theirs. Photos are read on the phone, never uploaded. A half-typed new recipe is never silently replaced.
+- **Importing recipes**: photos and pasted text are first shown sorted into boxes (name, ingredients, method, left out) for a person to fix. Every import then ends in the normal recipe form for a person to check, with a list of things to double-check. Never guessed: cups, fl oz, pints, handfuls (unit left blank). Exact: oz and lb → grams. Ranges ("2-3") use the larger amount. "400g tin X" counts as 1 tin. If the family already uses a name for a food ("Onion" for "onions"), the import uses theirs. Photos are read on the phone, never uploaded. A half-typed new recipe is never silently replaced.
 - **Backups:** one JSON file with recipes, meals and cupboard. A restore checks the WHOLE file first and refuses it if anything is damaged (no half restores), then writes it all in one go. Both "Add to what's on this phone" (keeps the newest version of each item) and "Replace everything" keep a copy of the old data so the restore can be undone. A reminder banner shows if there's been no backup for 14 days.
 - **Dates:** stored as plain text like `2026-12-14`, so British Summer Time can't move a meal to the wrong day (tested).
 - **Data safety:** `db.js` only ever adds storage, never deletes it (v2 added `meals`, v3 `cupboard`, v4 `foods`; each upgrade keeps existing data, tested). The app asks the browser to keep data permanently. Half-typed recipes are kept as drafts.
