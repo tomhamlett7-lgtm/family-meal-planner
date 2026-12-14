@@ -248,3 +248,45 @@ textarea { min-height: 140px; resize: vertical; }
 .summary .warn { color: var(--red); }
 .tip { display: inline-block; margin-top: 6px; color: var(--muted); font-size: .95rem; }
 .intro a { color: var(--green); font-weight: 600; }
+
+/* ---------- Shopping ---------- */
+.segments { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: var(--tap); padding: 4px 8px;
+  border: 2px solid var(--green); border-radius: var(--radius);
+  color: var(--green-dark); font-weight: 600; text-decoration: none; background: #fff;
+}
+.seg-on { background: var(--green); color: #fff; }
+.more { margin: 10px 0; }
+.more summary {
+  min-height: 44px; display: flex; align-items: center;
+  color: var(--green); font-weight: 600; cursor: pointer;
+}
+.range-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.range-form .btn { grid-column: 1 / -1; margin-top: 0; }
+.range-label { margin: 8px 0 12px; }
+
+.shop-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+.shop-item {
+  width: 100%; display: flex; align-items: flex-start; gap: 14px; text-align: left;
+  min-height: 64px; padding: 12px 14px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  font: inherit; color: inherit; cursor: pointer;
+}
+.tick {
+  flex: 0 0 32px; height: 32px; margin-top: 2px;
+  display: flex; align-items: center; justify-content: center;
+  border: 3px solid var(--green); border-radius: 8px;
+  font-weight: 900; color: #fff;
+}
+.shop-text { display: flex; flex-direction: column; gap: 2px; }
+.shop-main { font-size: 1.1rem; }
+.shop-sub { font-size: .9rem; color: var(--muted); }
+.shop-note { font-size: .9rem; color: #7a4b00; }
+.shop-item.ticked { background: #f0efea; }
+.shop-item.ticked .tick { background: var(--green); }
+.shop-item.ticked .shop-main { text-decoration: line-through; color: var(--muted); }
+.all-done { font-weight: 700; font-size: 1.1rem; }
+.plain-list { margin: 0 0 16px; padding-left: 20px; }
+.plain-list li { margin: 6px 0; }

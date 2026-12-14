@@ -20,13 +20,20 @@ export async function showRecipes(main, parts) {
   // If someone taps somewhere else while we're loading, don't draw the old screen.
   const stillHere = () => location.hash === startHash;
 
-  if (mode === 'new') return showForm(main, null);
+  if (mode === 'new') {
+    const names = ingredientNames(await getAll('recipes'));
+    if (stillHere()) showForm(main, null, names);
+    return;
+  }
 
   if ((mode === 'view' || mode === 'edit') && id) {
     const recipe = await get('recipes', id);
     if (!stillHere()) return;
     if (!recipe) { location.replace('#recipes'); return; }
-    return mode === 'view' ? showRecipe(main, recipe) : showForm(main, recipe);
+    if (mode === 'view') return showRecipe(main, recipe);
+    const names = ingredientNames(await getAll('recipes'));
+    if (stillHere()) showForm(main, recipe, names);
+    return;
   }
 
   const recipes = await getAll('recipes');
@@ -136,6 +143,20 @@ function showRecipe(main, recipe) {
 
 // ---------- Add / change ----------
 
+// Every ingredient name already used, so the form can suggest them.
+// Using the same name each time (e.g. always "Onion", not "Onions") lets the
+// shopping list add them up.
+function ingredientNames(recipes) {
+  const seen = new Map();
+  for (const r of recipes) {
+    for (const i of r.ingredients) {
+      const k = i.name.trim().toLowerCase();
+      if (!seen.has(k)) seen.set(k, i.name.trim());
+    }
+  }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b, 'en-GB'));
+}
+
 function blankRow() {
   return { name: '', amount: '', unit: '' };
 }
@@ -144,7 +165,7 @@ function rowHtml(row) {
   return `
     <li class="ing-row">
       <input class="ing-name" aria-label="Ingredient" placeholder="e.g. Minced beef"
-             value="${esc(row.name)}" autocomplete="off">
+             value="${esc(row.name)}" autocomplete="off" list="ingredient-names">
       <div class="ing-qty">
         <input class="ing-amount" aria-label="Amount" placeholder="Amount" inputmode="decimal"
                value="${esc(row.amount)}" autocomplete="off">
@@ -157,7 +178,7 @@ function rowHtml(row) {
     </li>`;
 }
 
-function showForm(main, recipe) {
+function showForm(main, recipe, names = []) {
   // Keep a draft as they type, so pressing Back by accident doesn't lose a long recipe.
   const draftKey = `draft:recipe:${recipe ? recipe.id : 'new'}`;
   let draft = null;
@@ -181,6 +202,7 @@ function showForm(main, recipe) {
       <h1>${recipe ? 'Change recipe' : 'Add a recipe'}</h1>
     </header>
     ${draft ? '<p class="notice">We kept what you were typing last time.</p>' : ''}
+    <datalist id="ingredient-names">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
     <form id="recipe-form" novalidate>
       <div id="form-errors" class="errors" role="alert" tabindex="-1" hidden></div>
 
@@ -200,7 +222,7 @@ function showForm(main, recipe) {
 
       <fieldset class="field">
         <legend class="label">Ingredients</legend>
-        <p class="hint">Leave the amount empty for things like salt “to taste”.</p>
+        <p class="hint">Leave the amount empty for things like salt “to taste”. Try to use the same name each time (e.g. always “Onion”), so the shopping list can add them up.</p>
         <ol class="ing-rows" id="ing-rows">${start.ingredients.map(rowHtml).join('')}</ol>
         <button type="button" class="btn btn-secondary btn-block" id="add-ing">+ Add another ingredient</button>
       </fieldset>

@@ -23,6 +23,10 @@ export const UNITS = [
 
 const BY_ID = Object.fromEntries(UNITS.map(u => [u.id, u]));
 
+export function getUnit(id) {
+  return isUnit(id) ? BY_ID[id] : null;
+}
+
 export function isUnit(id) {
   return Object.prototype.hasOwnProperty.call(BY_ID, id);
 }

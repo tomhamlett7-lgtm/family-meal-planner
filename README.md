@@ -11,8 +11,8 @@ Tabs: **Recipes · Calendar · Cupboard · Shopping**.
 |---|---|---|
 | 1 | App shell + Recipes (add, view, change, delete with undo) | ✅ Done |
 | 2 | Calendar (cook days 🍳, eat days 🍽️, portions/leftovers) | ✅ Done |
-| 3 | Shopping list + its tests | Next |
-| 4 | Cupboard | |
+| 3 | Shopping list + its tests | ✅ Done |
+| 4 | Cupboard (switches on the shopping-list subtraction) | Next |
 | 5 | Install on phone, works offline, backup/restore file | |
 | 6 | Macros (estimates) | Later |
 
@@ -45,6 +45,8 @@ js/recipe-model.js  checks a recipe and shapes how it's saved
 js/calendar.js      the Calendar tab screens
 js/meal-model.js    planned meals: one cook day, one or more eat days
 js/dates.js         dates as '2026-12-14' text, weeks start Monday
+js/shopping.js      the shopping list maths (no screens, fully tested)
+js/shopping-view.js the Shopping tab screen
 js/units.js         units, safe conversions, reading amounts like "1 1/2"
 js/db.js            saving to the device (IndexedDB)
 js/ui.js            shared helpers: messages, undo, "are you sure?"
@@ -56,6 +58,7 @@ FAMILY-GUIDE.md     one-page guide for the family
 
 - **Units:** only converts within the same kind (g↔kg, ml↔litres, tsp/tbsp↔ml using UK 5 ml / 15 ml spoons). Never weight↔volume, never "1 onion"↔grams.
 - **Cook day vs eat day:** a planned meal is ONE cook (date + portions made) with a list of eat days. The shopping list will only use the cook day, so leftovers can't be counted twice. You can't eat more portions than were made, or eat before the cook day.
+- **Shopping list:** only meals *cooked* in the chosen dates, scaled by portions made ÷ recipe serves. Same food is added up only when the units are the same kind; "Onion" and "Onions" are different names (not guessed), so the recipe form suggests names already used. Tins/packs/whole items and g/ml round **up**. Cupboard subtraction follows the same unit rule; anything it can't compare is flagged, not guessed. Meals whose recipe was deleted are reported at the top. Ticks are kept in simple browser storage, and un-tick if the amount changes.
 - **Dates:** stored as plain text like `2026-12-14`, so British Summer Time can't move a meal to the wrong day (tested).
 - **Data safety:** `db.js` only ever adds storage, never deletes it (version 2 added `meals`; upgrading from version 1 keeps all recipes, tested). The app asks the browser to keep data permanently. Half-typed recipes are kept as drafts.
 - **Where data lives:** on each phone separately. Family members don't see each other's changes yet (sharing a plan is planned for a later stage).

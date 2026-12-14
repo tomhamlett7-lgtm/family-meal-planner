@@ -2,6 +2,7 @@
 
 import { showRecipes } from './recipes.js';
 import { showCalendar } from './calendar.js';
+import { showShopping } from './shopping-view.js';
 import { requestPersistentStorage } from './db.js';
 import { esc } from './ui.js';
 
@@ -11,11 +12,6 @@ const PLACEHOLDERS = {
     title: 'Cupboard',
     intro: 'Food we already have, so we don’t buy it twice.',
     icon: '🥫',
-  },
-  shopping: {
-    title: 'Shopping',
-    intro: 'What to buy for the meals you’ve planned, minus what’s already in the cupboard.',
-    icon: '🛒',
   },
 };
 
@@ -46,6 +42,7 @@ function route() {
   window.scrollTo(0, 0);
   if (tab === 'recipes') showRecipes(main, rest);
   else if (tab === 'calendar') showCalendar(main, rest);
+  else if (tab === 'shopping') showShopping(main, rest);
   else if (PLACEHOLDERS[tab]) showPlaceholder(main, PLACEHOLDERS[tab]);
   else location.replace('#recipes');
 }

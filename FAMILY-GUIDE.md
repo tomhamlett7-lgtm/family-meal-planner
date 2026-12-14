@@ -7,7 +7,7 @@
 - 📖 **Recipes**: the meals we cook. *(Ready now.)*
 - 📅 **Calendar**: which day we cook each meal (🍳) and which day we eat it (🍽️). *(Ready now.)*
 - 🥫 **Cupboard**: food we already have. *(Coming soon.)*
-- 🛒 **Shopping**: what to buy. *(Coming soon.)*
+- 🛒 **Shopping**: what to buy. *(Ready now.)*
 
 ## Adding a recipe
 
@@ -38,6 +38,18 @@ If you get interrupted, don't worry: what you've typed is kept until you save or
 Tip: eat fridge leftovers within 2 days, or freeze them.
 
 To remove a meal, tap it, then **Take off the calendar** (you can undo).
+
+## Doing the shopping
+
+1. Tap **Shopping**.
+2. Pick **Rest of this week** or **Next week**. (Other dates: tap **More options**.)
+3. In the shop, tap each item as it goes in the trolley. It gets a tick and moves to the bottom.
+4. Check the **Check you have these** list (things like salt).
+
+Good to know:
+- Only meals on their **🍳 cook day** count, so leftovers are never bought twice.
+- Tins and packs are rounded up (if recipes need 1½ tins, it says buy 2).
+- "Onion" and "Onions" count as different things. When adding recipes, pick the name the app suggests.
 
 ## Changing or deleting recipes
 
