@@ -1,0 +1,53 @@
+// Saving data on this device, using IndexedDB (a small database built into the browser).
+//
+// SAFETY RULE: when we add features we bump DB_VERSION and only ADD new stores in
+// onupgradeneeded. Never delete or clear a store there: it would wipe family data.
+
+const DB_NAME = 'family-meal-planner';
+const DB_VERSION = 1;
+
+let dbPromise = null;
+
+function openDb() {
+  if (!dbPromise) {
+    dbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('recipes')) {
+          db.createObjectStore('recipes', { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  return dbPromise;
+}
+
+async function withStore(storeName, mode, action) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, mode);
+    const req = action(tx.objectStore(storeName));
+    tx.oncomplete = () => resolve(req?.result);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+export const getAll = store => withStore(store, 'readonly', s => s.getAll());
+export const get = (store, id) => withStore(store, 'readonly', s => s.get(id));
+export const put = (store, item) => withStore(store, 'readwrite', s => s.put(item));
+export const remove = (store, id) => withStore(store, 'readwrite', s => s.delete(id));
+
+// Ask the browser not to clear our data when the phone is low on space.
+export async function requestPersistentStorage() {
+  try {
+    if (navigator.storage?.persist && !(await navigator.storage.persisted())) {
+      await navigator.storage.persist();
+    }
+  } catch {
+    /* not supported: fine, backups (coming later) are the safety net */
+  }
+}
