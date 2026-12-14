@@ -16,7 +16,7 @@ Tabs: **Recipes · Calendar · Cupboard · Shopping**.
 | 5 | Install on phone, works offline, backup/restore file | ✅ Done |
 | 6 | Wrap up: "Cooked it" takes ingredients out of the cupboard; spare portions carry over | ✅ Done |
 | 7 | Macros (estimates) | ✅ Done |
-| 8 | Import recipes: paste text, cookbook photo, website link | ✅ Done (website link needs the one-off setup below) |
+| 8 | Import recipes: paste text, cookbook photo, website link | ✅ Done (helper live at family-meal-planner.tomhamlett7.workers.dev) |
 
 ## Try it on your computer
 
@@ -87,7 +87,7 @@ Browsers won't let the app read other websites directly, so a tiny helper does i
 
 1. Go to **dash.cloudflare.com** and sign up for a free account (email + password).
 2. In the left menu open **Workers & Pages** (it may be under **Compute**), then **Create** → **Create Worker** (or "Start with Hello World").
-3. Name it `recipe-helper` and click **Deploy**.
+3. Name it (ours is `family-meal-planner`) and click **Deploy**.
 4. Click **Edit code**. Delete everything in the code box.
 5. On GitHub, open `worker/recipe-proxy.js`, click the **Copy raw file** button (two squares icon), and paste it into the Cloudflare code box.
 6. Click **Deploy** again.
