@@ -10,6 +10,7 @@ import { getAll, get, put, remove } from './db.js';
 import { UNITS, formatAmount, formatQty } from './units.js';
 import { buildRecipe } from './recipe-model.js';
 import { esc, toast, confirmBox, refresh } from './ui.js';
+import { backupReminderHtml } from './more.js';
 
 const INTRO = 'Your family’s recipes. Add the meals you cook, then plan them on the Calendar.';
 
@@ -70,6 +71,7 @@ function showList(main, recipes) {
       <h1>Recipes</h1>
       <p class="intro">${INTRO}</p>
     </header>
+    ${backupReminderHtml(recipes.length > 0)}
     <a class="btn btn-primary btn-block" href="#recipes/new">+ Add a recipe</a>
     ${recipes.length >= 6 ? `
       <label class="search">

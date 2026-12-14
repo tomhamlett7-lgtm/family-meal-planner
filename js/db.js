@@ -52,6 +52,32 @@ export const get = (store, id) => withStore(store, 'readonly', s => s.get(id));
 export const put = (store, item) => withStore(store, 'readwrite', s => s.put(item));
 export const remove = (store, id) => withStore(store, 'readwrite', s => s.delete(id));
 
+export const STORES = ['recipes', 'meals', 'cupboard'];
+
+// Everything, for a backup file.
+export async function readEverything() {
+  const out = {};
+  for (const store of STORES) out[store] = await getAll(store);
+  return out;
+}
+
+// Write a restore in ONE go: if anything fails, nothing changes (no half restores).
+// replace = true wipes these stores first; false only adds/updates.
+export async function writeEverything(data, { replace }) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORES, 'readwrite');
+    for (const store of STORES) {
+      const s = tx.objectStore(store);
+      if (replace) s.clear();
+      for (const item of data[store] ?? []) s.put(item);
+    }
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
 // Ask the browser not to clear our data when the phone is low on space.
 export async function requestPersistentStorage() {
   try {
@@ -59,6 +85,6 @@ export async function requestPersistentStorage() {
       await navigator.storage.persist();
     }
   } catch {
-    /* not supported: fine, backups (coming later) are the safety net */
+    /* not supported: fine, backups are the safety net */
   }
 }

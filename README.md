@@ -13,8 +13,9 @@ Tabs: **Recipes · Calendar · Cupboard · Shopping**.
 | 2 | Calendar (cook days 🍳, eat days 🍽️, portions/leftovers) | ✅ Done |
 | 3 | Shopping list + its tests | ✅ Done |
 | 4 | Cupboard (switches on the shopping-list subtraction) | ✅ Done |
-| 5 | Install on phone, works offline, backup/restore file | Next |
-| 6 | Macros (estimates) | Later |
+| 5 | Install on phone, works offline, backup/restore file | ✅ Done |
+| 6 | Wrap up: "Cooked it" takes ingredients out of the cupboard; spare portions carry over | Suggested next |
+| 7 | Macros (estimates) | Later |
 
 ## Try it on your computer
 
@@ -38,6 +39,9 @@ npm test
 
 ```
 index.html          the page + bottom tab bar
+manifest.webmanifest  lets phones install it (name, icon, colours)
+sw.js               "service worker": saves the app's files so it works offline
+icons/              app icons (icon.svg is the original)
 css/style.css       all the styling (mobile-first)
 js/app.js           starts the app, switches tabs
 js/recipes.js       the Recipes tab screens
@@ -49,6 +53,8 @@ js/shopping.js      the shopping list maths (no screens, fully tested)
 js/shopping-view.js the Shopping tab screen
 js/cupboard.js      the Cupboard tab screens (incl. "Check before you shop")
 js/cupboard-model.js checks a cupboard item; tops up same name + same unit
+js/backup.js        backup files: make, check (all-or-nothing), merge
+js/more.js          "More options" page: install, back up, restore
 js/units.js         units, safe conversions, reading amounts like "1 1/2"
 js/db.js            saving to the device (IndexedDB)
 js/ui.js            shared helpers: messages, undo, "are you sure?"
@@ -56,12 +62,19 @@ tests/              automatic checks (npm test)
 FAMILY-GUIDE.md     one-page guide for the family
 ```
 
+## Updating the app
+
+Push to GitHub and the live site updates in a minute or two. Phones that already have the app get the new version the **second** time they open it (the first time it opens instantly from the saved copy and fetches the update in the background).
+
+**If you add a new file** (e.g. a new `js/` file), add it to the `FILES` list in `sw.js` so it's saved for offline use.
+
 ## Rules the code follows
 
 - **Units:** only converts within the same kind (g↔kg, ml↔litres, tsp/tbsp↔ml using UK 5 ml / 15 ml spoons). Never weight↔volume, never "1 onion"↔grams.
 - **Cook day vs eat day:** a planned meal is ONE cook (date + portions made) with a list of eat days. The shopping list will only use the cook day, so leftovers can't be counted twice. You can't eat more portions than were made, or eat before the cook day.
 - **Shopping list:** only meals *cooked* in the chosen dates, scaled by portions made ÷ recipe serves. Same food is added up only when the units are the same kind; "Onion" and "Onions" are different names (not guessed), so the recipe form suggests names already used. Tins/packs/whole items and g/ml round **up**. Cupboard subtraction follows the same unit rule; anything it can't compare is flagged, not guessed. Meals whose recipe was deleted are reported at the top. Ticks are kept in simple browser storage, and un-tick if the amount changes.
 - **Cupboard:** items are name + amount + unit, or "some" (amount unknown). Adding the same name in the same unit tops up the existing item; a different unit stays a separate line. Amounts don't go down automatically when you cook (yet).
+- **Backups:** one JSON file with recipes, meals and cupboard. A restore checks the WHOLE file first and refuses it if anything is damaged (no half restores), then writes it all in one go. Both "Add to what's on this phone" (keeps the newest version of each item) and "Replace everything" keep a copy of the old data so the restore can be undone. A reminder banner shows if there's been no backup for 14 days.
 - **Dates:** stored as plain text like `2026-12-14`, so British Summer Time can't move a meal to the wrong day (tested).
 - **Data safety:** `db.js` only ever adds storage, never deletes it (v2 added `meals`, v3 added `cupboard`; each upgrade keeps existing data, tested). The app asks the browser to keep data permanently. Half-typed recipes are kept as drafts.
-- **Where data lives:** on each phone separately. Family members don't see each other's changes yet (sharing a plan is planned for a later stage).
+- **Where data lives:** on each phone separately. To share, send a backup and the other person restores it with "Add to what's on this phone".

@@ -65,6 +65,27 @@ Good to know:
 Tap a recipe, then **Change recipe** or **Delete recipe**.
 Deleted something by mistake? Tap **Undo** in the black bar straight away.
 
+## Put it on your home screen
+
+- **iPhone (Safari):** open the app's link, tap Share ⬆️, then **Add to Home Screen**.
+- **Android (Chrome):** open the link, tap **⋮**, then **Install app** or **Add to Home screen**.
+
+After that it works with no signal, even in the supermarket.
+
+## Backups (please do this!)
+
+Everything is saved **on your phone only**. Every week or two:
+
+1. Scroll to the bottom of any page and tap **⚙️ More options**.
+2. Tap **Send a backup** and email it to yourself (or **Save backup file**).
+
+You'll see a 💾 reminder if it's been more than 2 weeks.
+
+**New phone, or want the family's plans?** Get the backup file onto the phone, go to **More options**, tap **Choose a backup file**, then:
+- **Add to what's on this phone**: keeps your stuff and adds theirs (use this for sharing).
+- **Replace everything on this phone**: for a new phone. You can undo it.
+
 ## Good to know
 
-- Your recipes are saved **on your phone only** for now.
+- Your plans are saved **on your phone only**. Share them by sending a backup.
+- The app updates itself. You'll see changes the second time you open it.

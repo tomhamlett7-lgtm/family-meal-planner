@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#2f6f4f"/>
+  <!-- plate -->
+  <circle cx="256" cy="256" r="128" fill="#ffffff"/>
+  <circle cx="256" cy="256" r="92" fill="none" stroke="#e3efe8" stroke-width="14"/>
+  <!-- fork (left) -->
+  <g fill="#ffffff">
+    <rect x="84" y="150" width="10" height="70" rx="5"/>
+    <rect x="102" y="150" width="10" height="70" rx="5"/>
+    <rect x="120" y="150" width="10" height="70" rx="5"/>
+    <rect x="84" y="210" width="46" height="22" rx="11"/>
+    <rect x="98" y="222" width="18" height="140" rx="9"/>
+  </g>
+  <!-- knife (right) -->
+  <path d="M410 150 C 440 180, 440 240, 418 262 L 418 362 a9 9 0 0 1 -18 0 L 400 150 Z" fill="#ffffff"/>
+</svg>

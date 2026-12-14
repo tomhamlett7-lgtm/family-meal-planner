@@ -8,6 +8,7 @@ import { getAll, get, put, remove } from './db.js';
 import { todayKey, startOfWeek, weekDays, weekLabel, shortDay, longDay, addDays, isKey, daysBetween } from './dates.js';
 import { newMeal, buildMeal, entriesForDay, MAX_PORTIONS } from './meal-model.js';
 import { esc, toast, confirmBox, refresh } from './ui.js';
+import { backupReminderHtml } from './more.js';
 
 const INTRO = 'Plan the week: 🍳 is the day you cook a meal, 🍽️ is the day you eat it.';
 
@@ -82,6 +83,7 @@ function showWeek(main, monday, meals, recipes) {
       <h1>Calendar</h1>
       <p class="intro">${INTRO}</p>
     </header>
+    ${backupReminderHtml(meals.length > 0 || recipes.length > 0)}
 
     <nav class="week-nav" aria-label="Choose week">
       <a class="btn btn-secondary" href="#calendar/week/${addDays(monday, -7)}" aria-label="Previous week">‹</a>
