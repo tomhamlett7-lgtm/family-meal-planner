@@ -1,16 +1,12 @@
 // Starts the app and switches between the 4 tabs.
 
 import { showRecipes } from './recipes.js';
+import { showCalendar } from './calendar.js';
 import { requestPersistentStorage } from './db.js';
 import { esc } from './ui.js';
 
 // Tabs not built yet: show their explanation and a friendly "coming soon".
 const PLACEHOLDERS = {
-  calendar: {
-    title: 'Calendar',
-    intro: 'Plan the week: 🍳 is the day you cook a meal, 🍽️ is the day you eat it.',
-    icon: '📅',
-  },
   cupboard: {
     title: 'Cupboard',
     intro: 'Food we already have, so we don’t buy it twice.',
@@ -49,6 +45,7 @@ function route() {
   const main = document.getElementById('main');
   window.scrollTo(0, 0);
   if (tab === 'recipes') showRecipes(main, rest);
+  else if (tab === 'calendar') showCalendar(main, rest);
   else if (PLACEHOLDERS[tab]) showPlaceholder(main, PLACEHOLDERS[tab]);
   else location.replace('#recipes');
 }

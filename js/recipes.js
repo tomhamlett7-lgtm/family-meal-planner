@@ -118,7 +118,11 @@ function showRecipe(main, recipe) {
     <button type="button" class="btn btn-danger btn-block" id="delete">Delete recipe</button>`;
 
   main.querySelector('#delete').addEventListener('click', async () => {
-    const ok = await confirmBox(`Delete “${recipe.name}”? You can undo straight after.`, 'Delete');
+    const planned = (await getAll('meals')).filter(m => m.recipeId === recipe.id).length;
+    const warning = planned
+      ? ` It’s on the calendar ${planned === 1 ? 'once' : `${planned} times`}: those meals will stay, but won’t be on the shopping list.`
+      : '';
+    const ok = await confirmBox(`Delete “${recipe.name}”?${warning} You can undo straight after.`, 'Delete');
     if (!ok) return;
     await remove('recipes', recipe.id);
     location.hash = '#recipes';

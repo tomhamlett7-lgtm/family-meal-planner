@@ -5,7 +5,7 @@
 ## The four buttons at the bottom
 
 - 📖 **Recipes**: the meals we cook. *(Ready now.)*
-- 📅 **Calendar**: which day we cook each meal (🍳) and which day we eat it (🍽️). *(Coming soon.)*
+- 📅 **Calendar**: which day we cook each meal (🍳) and which day we eat it (🍽️). *(Ready now.)*
 - 🥫 **Cupboard**: food we already have. *(Coming soon.)*
 - 🛒 **Shopping**: what to buy. *(Coming soon.)*
 
@@ -22,7 +22,24 @@
 
 If you get interrupted, don't worry: what you've typed is kept until you save or cancel.
 
-## Changing or deleting
+## Planning the week
+
+1. Tap **Calendar**. Use **‹** and **›** to change week.
+2. On the day you'll cook, tap **+ Add a meal**, then tap the recipe.
+3. That's it: it's planned to be cooked and eaten that day.
+
+**Cooking extra for leftovers?**
+
+1. Tap the meal on the calendar.
+2. Use **+** to make more portions (e.g. 8).
+3. Tap **+ Save some for another day**, then pick the day and how many people.
+4. Tap **Save**. The leftovers show on that day with a 🍽️.
+
+Tip: eat fridge leftovers within 2 days, or freeze them.
+
+To remove a meal, tap it, then **Take off the calendar** (you can undo).
+
+## Changing or deleting recipes
 
 Tap a recipe, then **Change recipe** or **Delete recipe**.
 Deleted something by mistake? Tap **Undo** in the black bar straight away.

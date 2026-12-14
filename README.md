@@ -10,8 +10,8 @@ Tabs: **Recipes · Calendar · Cupboard · Shopping**.
 | Stage | What | Status |
 |---|---|---|
 | 1 | App shell + Recipes (add, view, change, delete with undo) | ✅ Done |
-| 2 | Calendar (cook days 🍳, eat days 🍽️, portions/leftovers) | Next |
-| 3 | Shopping list + its tests | |
+| 2 | Calendar (cook days 🍳, eat days 🍽️, portions/leftovers) | ✅ Done |
+| 3 | Shopping list + its tests | Next |
 | 4 | Cupboard | |
 | 5 | Install on phone, works offline, backup/restore file | |
 | 6 | Macros (estimates) | Later |
@@ -42,6 +42,9 @@ css/style.css       all the styling (mobile-first)
 js/app.js           starts the app, switches tabs
 js/recipes.js       the Recipes tab screens
 js/recipe-model.js  checks a recipe and shapes how it's saved
+js/calendar.js      the Calendar tab screens
+js/meal-model.js    planned meals: one cook day, one or more eat days
+js/dates.js         dates as '2026-12-14' text, weeks start Monday
 js/units.js         units, safe conversions, reading amounts like "1 1/2"
 js/db.js            saving to the device (IndexedDB)
 js/ui.js            shared helpers: messages, undo, "are you sure?"
@@ -52,5 +55,7 @@ FAMILY-GUIDE.md     one-page guide for the family
 ## Rules the code follows
 
 - **Units:** only converts within the same kind (g↔kg, ml↔litres, tsp/tbsp↔ml using UK 5 ml / 15 ml spoons). Never weight↔volume, never "1 onion"↔grams.
-- **Data safety:** `db.js` only ever adds storage, never deletes it. The app asks the browser to keep data permanently. Half-typed recipes are kept as drafts.
+- **Cook day vs eat day:** a planned meal is ONE cook (date + portions made) with a list of eat days. The shopping list will only use the cook day, so leftovers can't be counted twice. You can't eat more portions than were made, or eat before the cook day.
+- **Dates:** stored as plain text like `2026-12-14`, so British Summer Time can't move a meal to the wrong day (tested).
+- **Data safety:** `db.js` only ever adds storage, never deletes it (version 2 added `meals`; upgrading from version 1 keeps all recipes, tested). The app asks the browser to keep data permanently. Half-typed recipes are kept as drafts.
 - **Where data lives:** on each phone separately. Family members don't see each other's changes yet (sharing a plan is planned for a later stage).

@@ -4,7 +4,7 @@
 // onupgradeneeded. Never delete or clear a store there: it would wipe family data.
 
 const DB_NAME = 'family-meal-planner';
-const DB_VERSION = 1;
+const DB_VERSION = 2; // 1: recipes · 2: + meals (calendar)
 
 let dbPromise = null;
 
@@ -17,8 +17,16 @@ function openDb() {
         if (!db.objectStoreNames.contains('recipes')) {
           db.createObjectStore('recipes', { keyPath: 'id' });
         }
+        if (!db.objectStoreNames.contains('meals')) {
+          db.createObjectStore('meals', { keyPath: 'id' });
+        }
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        const db = req.result;
+        // If the app is updated while open in another tab, let the newer one upgrade.
+        db.onversionchange = () => { db.close(); location.reload(); };
+        resolve(db);
+      };
       req.onerror = () => reject(req.error);
     });
   }
