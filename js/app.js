@@ -3,31 +3,8 @@
 import { showRecipes } from './recipes.js';
 import { showCalendar } from './calendar.js';
 import { showShopping } from './shopping-view.js';
+import { showCupboard } from './cupboard.js';
 import { requestPersistentStorage } from './db.js';
-import { esc } from './ui.js';
-
-// Tabs not built yet: show their explanation and a friendly "coming soon".
-const PLACEHOLDERS = {
-  cupboard: {
-    title: 'Cupboard',
-    intro: 'Food we already have, so we don’t buy it twice.',
-    icon: '🥫',
-  },
-};
-
-function showPlaceholder(main, tab) {
-  main.innerHTML = `
-    <header class="page-head">
-      <h1>${esc(tab.title)}</h1>
-      <p class="intro">${esc(tab.intro)}</p>
-    </header>
-    <div class="empty">
-      <p class="empty-icon" aria-hidden="true">${tab.icon}</p>
-      <p><strong>This part isn’t ready yet.</strong></p>
-      <p>For now, add the meals your family likes in Recipes.</p>
-      <a class="btn btn-secondary" href="#recipes">Go to Recipes</a>
-    </div>`;
-}
 
 function route() {
   const hash = location.hash.slice(1) || 'recipes';
@@ -43,7 +20,7 @@ function route() {
   if (tab === 'recipes') showRecipes(main, rest);
   else if (tab === 'calendar') showCalendar(main, rest);
   else if (tab === 'shopping') showShopping(main, rest);
-  else if (PLACEHOLDERS[tab]) showPlaceholder(main, PLACEHOLDERS[tab]);
+  else if (tab === 'cupboard') showCupboard(main, rest);
   else location.replace('#recipes');
 }
 

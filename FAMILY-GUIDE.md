@@ -6,7 +6,7 @@
 
 - 📖 **Recipes**: the meals we cook. *(Ready now.)*
 - 📅 **Calendar**: which day we cook each meal (🍳) and which day we eat it (🍽️). *(Ready now.)*
-- 🥫 **Cupboard**: food we already have. *(Coming soon.)*
+- 🥫 **Cupboard**: food we already have. *(Ready now.)*
 - 🛒 **Shopping**: what to buy. *(Ready now.)*
 
 ## Adding a recipe
@@ -38,6 +38,15 @@ If you get interrupted, don't worry: what you've typed is kept until you save or
 Tip: eat fridge leftovers within 2 days, or freeze them.
 
 To remove a meal, tap it, then **Take off the calendar** (you can undo).
+
+## Before you shop: check the cupboard
+
+1. Tap **Cupboard**.
+2. Open **Check before you shop**. It lists what this week's meals need.
+3. Got some at home? Tap it, change the amount to what you've really got, and tap **Save**.
+4. Anything else you have: tap **+ Add food we have**. Not sure how much? Leave the amount empty.
+
+The shopping list then takes it off. When something runs out, tap it and choose **We've used it all up**.
 
 ## Doing the shopping
 

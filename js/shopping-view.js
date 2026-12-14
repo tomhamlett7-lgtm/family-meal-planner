@@ -34,10 +34,8 @@ export async function showShopping(main, parts) {
   if (!isKey(from) || !isKey(to) || to < from) ({ from, to } = presets()[0]);
   const startHash = location.hash;
 
-  // Cupboard store arrives in stage 4; until then nothing is taken off.
-  const [meals, recipes] = await Promise.all([getAll('meals'), getAll('recipes')]);
+  const [meals, recipes, cupboard] = await Promise.all([getAll('meals'), getAll('recipes'), getAll('cupboard')]);
   if (location.hash !== startHash) return;
-  const cupboard = [];
   const list = buildShoppingList({ meals, recipes, cupboard, from, to });
 
   render(main, list, from, to);
@@ -103,8 +101,6 @@ function render(main, list, from, to) {
         <p>Add meals on the Calendar (on the day you’ll cook them), then come back here.</p>
         <a class="btn btn-primary" href="#calendar/week/${startOfWeek(from)}">Go to Calendar</a>
       </div>` : `
-      <p class="notice">The Cupboard isn’t set up yet, so nothing has been taken off this list.</p>
-
       ${list.toBuy.length === 0 && !list.asNeeded.length ? '<p class="muted">Nothing to buy: you’ve got it all. 🎉</p>' : ''}
       ${todo.length ? `<h2>To buy (${todo.length})</h2><ul class="shop-list">${todo.map(i => itemHtml(i, false)).join('')}</ul>` : ''}
       ${list.toBuy.length && !todo.length ? '<p class="all-done">✅ All done. Everything’s in the trolley!</p>' : ''}
