@@ -361,3 +361,8 @@ textarea { min-height: 140px; resize: vertical; }
 .status-todo { color: #7a4b00; }
 .card-flat { background: transparent; }
 .off-results { margin-top: 12px; }
+
+/* ---------- Import ---------- */
+.btn-pair { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 12px 0; }
+.file-btn.busy { opacity: .6; pointer-events: none; }
+.progress { width: 100%; height: 14px; accent-color: var(--green); }

@@ -8,6 +8,10 @@
 // So after an update is pushed to GitHub, the family sees it the time after next
 // they open the app. No version numbers to remember.
 //
+// Big files under vendor/ (photo reading) are NOT saved up front. They're saved the
+// first time they're used, and never re-downloaded: their folder name has a version
+// number, so a new version means a new folder.
+//
 // If you ADD a new file to the app, add it to FILES below.
 
 const CACHE = 'family-meals';
@@ -19,21 +23,26 @@ const FILES = [
   'js/app.js',
   'js/backup.js',
   'js/calendar.js',
+  'js/config.js',
   'js/cupboard-model.js',
   'js/cupboard.js',
   'js/dates.js',
+  'js/import-parse.js',
+  'js/import-view.js',
   'js/db.js',
   'js/meal-model.js',
   'js/more.js',
   'js/nutrition.js',
   'js/nutrition-view.js',
   'js/off.js',
+  'js/photo-read.js',
   'js/recipe-model.js',
   'js/recipes.js',
   'js/shopping-view.js',
   'js/shopping.js',
   'js/ui.js',
   'js/units.js',
+  'js/web-import.js',
   'js/wrapup.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -60,6 +69,16 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
+
+    // Big, versioned files: use the saved copy if we have one, otherwise download once.
+    if (new URL(req.url).pathname.includes('/vendor/')) {
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok) await cache.put(req, res.clone());
+      return res;
+    }
+
     // Opening the app (any #page) = index.html
     const key = req.mode === 'navigate' ? 'index.html' : req;
     const saved = await cache.match(key, { ignoreSearch: true });

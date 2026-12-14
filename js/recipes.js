@@ -12,6 +12,7 @@ import { buildRecipe } from './recipe-model.js';
 import { esc, toast, confirmBox, refresh } from './ui.js';
 import { backupReminderHtml } from './more.js';
 import { nutritionPanelHtml, showNutritionList, showFood } from './nutrition-view.js';
+import { showImport } from './import-view.js';
 
 const INTRO = 'Your family’s recipes. Add the meals you cook, then plan them on the Calendar.';
 
@@ -21,6 +22,12 @@ export async function showRecipes(main, parts) {
   const startHash = location.hash;
   // If someone taps somewhere else while we're loading, don't draw the old screen.
   const stillHere = () => location.hash === startHash;
+
+  if (mode === 'import') {
+    const recipes = await getAll('recipes');
+    if (stillHere()) showImport(main, ingredientNames(recipes));
+    return;
+  }
 
   if (mode === 'new') {
     const names = ingredientNames(await getAll('recipes'));
@@ -79,7 +86,10 @@ function showList(main, recipes) {
       <p class="intro">${INTRO}</p>
     </header>
     ${backupReminderHtml(recipes.length > 0)}
-    <a class="btn btn-primary btn-block" href="#recipes/new">+ Add a recipe</a>
+    <div class="btn-pair">
+      <a class="btn btn-primary" href="#recipes/new">+ Add a recipe</a>
+      <a class="btn btn-secondary" href="#recipes/import">📥 Import</a>
+    </div>
     ${recipes.length >= 6 ? `
       <label class="search">
         <span class="visually-hidden">Find a recipe</span>
@@ -104,12 +114,24 @@ function showList(main, recipes) {
 
 // ---------- One recipe ----------
 
+// "From: bbcgoodfood.com" (a link) or "From: Cookbook photo"
+function sourceHtml(source) {
+  if (!source) return '';
+  try {
+    const u = new URL(source);
+    if (u.protocol === 'https:' || u.protocol === 'http:') {
+      return ` · From <a href="${esc(u.href)}" target="_blank" rel="noopener">${esc(u.hostname.replace(/^www\./, ''))}</a>`;
+    }
+  } catch { /* not a link */ }
+  return ` · From ${esc(source)}`;
+}
+
 function showRecipe(main, recipe, foods = []) {
   main.innerHTML = `
     <header class="page-head">
       <a class="back" href="#recipes">‹ All recipes</a>
       <h1>${esc(recipe.name)}</h1>
-      <p class="intro">Feeds ${recipe.serves}</p>
+      <p class="intro">Feeds ${recipe.serves}${sourceHtml(recipe.source)}</p>
     </header>
 
     <section class="panel">
@@ -212,7 +234,11 @@ function showForm(main, recipe, names = []) {
       <a class="back" href="${backHref}">‹ Back</a>
       <h1>${recipe ? 'Change recipe' : 'Add a recipe'}</h1>
     </header>
-    ${draft ? '<p class="notice">We kept what you were typing last time.</p>' : ''}
+    ${draft?.imported ? `
+      <div class="notice">
+        <p><strong>Imported${draft.source ? ` from ${esc(draft.source)}` : ''}.</strong> Check everything before saving, especially the amounts and units.</p>
+        ${draft.imported.warnings?.length ? `<ul>${draft.imported.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
+      </div>` : draft ? '<p class="notice">We kept what you were typing last time.</p>' : ''}
     <datalist id="ingredient-names">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
     <form id="recipe-form" novalidate>
       <div id="form-errors" class="errors" role="alert" tabindex="-1" hidden></div>
@@ -252,7 +278,12 @@ function showForm(main, recipe, names = []) {
   const servesInput = form.elements.serves;
   let changed = Boolean(draft);
 
+  // Imported recipes remember where they came from, even as the draft is re-saved.
+  const imported = draft?.imported ?? null;
+  const source = draft?.source ?? recipe?.source ?? '';
   const read = () => ({
+    imported,
+    source,
     name: form.elements.name.value,
     serves: servesInput.value,
     method: form.elements.method.value,

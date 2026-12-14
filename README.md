@@ -16,6 +16,7 @@ Tabs: **Recipes · Calendar · Cupboard · Shopping**.
 | 5 | Install on phone, works offline, backup/restore file | ✅ Done |
 | 6 | Wrap up: "Cooked it" takes ingredients out of the cupboard; spare portions carry over | ✅ Done |
 | 7 | Macros (estimates) | ✅ Done |
+| 8 | Import recipes: paste text, cookbook photo, website link | ✅ Done (website link needs the one-off setup below) |
 
 ## Try it on your computer
 
@@ -59,6 +60,13 @@ js/wrapup.js        Cooked it / undo, put shopping in the cupboard, Wrap up list
 js/nutrition.js     nutrition estimate maths + checks (no screens, tested)
 js/nutrition-view.js nutrition screens (inside the Recipes tab)
 js/off.js           Open Food Facts search (needs signal)
+js/import-parse.js  turns recipe text into a recipe to check (no screens, tested)
+js/import-view.js   the Import screen (website / photo / paste)
+js/photo-read.js    reads text from a photo on the phone (Tesseract.js)
+js/web-import.js    asks our recipe helper for a website's recipe
+js/config.js        settings: the recipe helper's web address
+vendor/             Tesseract.js files, copied unchanged (see vendor/…/README.md)
+worker/             the Cloudflare recipe helper (NOT part of the app; pasted into Cloudflare)
 js/units.js         units, safe conversions, reading amounts like "1 1/2"
 js/db.js            saving to the device (IndexedDB)
 js/ui.js            shared helpers: messages, undo, "are you sure?"
@@ -73,7 +81,24 @@ Push to GitHub and the live site updates in a minute or two. Phones that already
 
 **If you add a new file** (e.g. a new `js/` file), add it to the `FILES` list in `sw.js` so it's saved for offline use.
 
+## Website recipe import: one-off setup (free)
+
+Browsers won't let the app read other websites directly, so a tiny helper does it: `worker/recipe-proxy.js`. It runs free on Cloudflare (the free plan allows 100,000 uses a day; no card needed). It only ever sends back the recipe, never the whole page. Until it's set up, the app simply hides "From a website"; photo and paste import still work.
+
+1. Go to **dash.cloudflare.com** and sign up for a free account (email + password).
+2. In the left menu open **Workers & Pages** (it may be under **Compute**), then **Create** → **Create Worker** (or "Start with Hello World").
+3. Name it `recipe-helper` and click **Deploy**.
+4. Click **Edit code**. Delete everything in the code box.
+5. On GitHub, open `worker/recipe-proxy.js`, click the **Copy raw file** button (two squares icon), and paste it into the Cloudflare code box.
+6. Click **Deploy** again.
+7. Copy the worker's web address, e.g. `https://recipe-helper.yourname.workers.dev`.
+8. Send that address to Claude, **or** on GitHub open `js/config.js`, click the ✏️ pencil, paste it between the quotes on the `RECIPE_HELPER_URL` line, and click **Commit changes**.
+
+Cloudflare's menus change sometimes; if a button name differs, look for the closest match. If the app's web address ever changes, update `ALLOWED_ORIGINS` at the top of the helper and deploy again.
+
 ## Credits
+
+Photo reading uses [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0), included in `vendor/` with its licences.
 
 Nutrition search uses [Open Food Facts](https://world.openfoodfacts.org) (free, no key). Their data is under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/), so the credit line on the search screen must stay. Be gentle with their servers: the app only searches when someone taps Search.
 
@@ -86,6 +111,7 @@ Nutrition search uses [Open Food Facts](https://world.openfoodfacts.org) (free, 
 - **Cooked meals** (with a `cooked` record) are left off the shopping list: their food was already bought and used.
 - **Wrap up** (top of Calendar, last 14 days): past meals not marked cooked, and cooked meals with spare portions ("Plan them" adds an eat day; "They've gone" sets portions made = portions eaten).
 - **Nutrition = ESTIMATES**, always labelled. "Food info" is stored once per ingredient name (per 100 g or 100 ml) and shared by all recipes. Only exact conversions are used (g↔kg, ml↔tsp/tbsp/l); tins, whole items, ml→g etc. need a weight the family confirms, otherwise that ingredient is listed as "Doesn't include". Sanity checks: each nutrient ≤ 100 g per 100 g, kcal ≤ 950, protein+carbs+fat ≤ 100.
+- **Importing recipes** always ends in the normal recipe form for a person to check, with a list of things to double-check. Never guessed: cups, fl oz, pints, handfuls (unit left blank). Exact: oz and lb → grams. Ranges ("2-3") use the larger amount. "400g tin X" counts as 1 tin. If the family already uses a name for a food ("Onion" for "onions"), the import uses theirs. Photos are read on the phone, never uploaded. A half-typed new recipe is never silently replaced.
 - **Backups:** one JSON file with recipes, meals and cupboard. A restore checks the WHOLE file first and refuses it if anything is damaged (no half restores), then writes it all in one go. Both "Add to what's on this phone" (keeps the newest version of each item) and "Replace everything" keep a copy of the old data so the restore can be undone. A reminder banner shows if there's been no backup for 14 days.
 - **Dates:** stored as plain text like `2026-12-14`, so British Summer Time can't move a meal to the wrong day (tested).
 - **Data safety:** `db.js` only ever adds storage, never deletes it (v2 added `meals`, v3 `cupboard`, v4 `foods`; each upgrade keeps existing data, tested). The app asks the browser to keep data permanently. Half-typed recipes are kept as drafts.

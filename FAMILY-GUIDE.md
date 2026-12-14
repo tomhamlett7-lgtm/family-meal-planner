@@ -86,6 +86,15 @@ Open a recipe and look for **Per portion (estimate)**. To set it up:
 
 These are **rough estimates**, not exact. If something isn't counted, the recipe page says so.
 
+## Importing a recipe
+
+On **Recipes**, tap **📥 Import**, then either:
+- **🌐 From a website:** paste the recipe's link and tap **Get recipe**.
+- **📷 From a cookbook:** tap **Take or choose a photo**. Lay the book flat, in good light. The first time takes a little longer and needs signal.
+- **📋 Paste text:** paste a recipe from anywhere and tap **Turn into a recipe**.
+
+The recipe form then opens, filled in. **Check it before saving**: the yellow box at the top says what to look at. If it says "cup isn't a fixed size", pick a unit and amount yourself.
+
 ## Changing or deleting recipes
 
 Tap a recipe, then **Change recipe** or **Delete recipe**.

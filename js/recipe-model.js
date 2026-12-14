@@ -6,6 +6,7 @@
 //   ingredients: [ { name: 'Minced beef', amount: 500, unit: 'g' },
 //                  { name: 'Salt', amount: null, unit: '' } ]   <- null = "as needed"
 //   method:      'Brown the mince...' (optional)
+//   source:      'https://…' or 'Cookbook photo' (optional: where it was imported from)
 //   createdAt / updatedAt: ISO date strings
 // }
 
@@ -75,6 +76,7 @@ export function buildRecipe(input, existing = null) {
       serves,
       ingredients,
       method: String(input.method ?? '').trim(),
+      source: String(input.source ?? existing?.source ?? '').trim(),
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
     },
