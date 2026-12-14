@@ -9,7 +9,6 @@
 
 import { parseAmount, isUnit } from './units.js';
 import { newId } from './recipe-model.js';
-import { normaliseName } from './shopping.js';
 
 // Check the form. Returns { errors, item } (item is null if there are errors).
 export function buildCupboardItem(input, existing = null) {
@@ -37,15 +36,4 @@ export function buildCupboardItem(input, existing = null) {
       updatedAt: new Date().toISOString(),
     },
   };
-}
-
-// Adding something we already have, in the SAME unit? Top up the existing one
-// instead of making a second line. Different units stay separate (never guessed).
-export function findTopUp(items, newItem) {
-  if (newItem.amount === null) return null;
-  return items.find(i =>
-    i.id !== newItem.id &&
-    i.amount !== null &&
-    i.unit === newItem.unit &&
-    normaliseName(i.name) === normaliseName(newItem.name)) ?? null;
 }

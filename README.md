@@ -14,7 +14,7 @@ Tabs: **Recipes · Calendar · Cupboard · Shopping**.
 | 3 | Shopping list + its tests | ✅ Done |
 | 4 | Cupboard (switches on the shopping-list subtraction) | ✅ Done |
 | 5 | Install on phone, works offline, backup/restore file | ✅ Done |
-| 6 | Wrap up: "Cooked it" takes ingredients out of the cupboard; spare portions carry over | Suggested next |
+| 6 | Wrap up: "Cooked it" takes ingredients out of the cupboard; spare portions carry over | ✅ Done |
 | 7 | Macros (estimates) | Later |
 
 ## Try it on your computer
@@ -55,6 +55,7 @@ js/cupboard.js      the Cupboard tab screens (incl. "Check before you shop")
 js/cupboard-model.js checks a cupboard item; tops up same name + same unit
 js/backup.js        backup files: make, check (all-or-nothing), merge
 js/more.js          "More options" page: install, back up, restore
+js/wrapup.js        Cooked it / undo, put shopping in the cupboard, Wrap up list
 js/units.js         units, safe conversions, reading amounts like "1 1/2"
 js/db.js            saving to the device (IndexedDB)
 js/ui.js            shared helpers: messages, undo, "are you sure?"
@@ -73,7 +74,9 @@ Push to GitHub and the live site updates in a minute or two. Phones that already
 - **Units:** only converts within the same kind (g↔kg, ml↔litres, tsp/tbsp↔ml using UK 5 ml / 15 ml spoons). Never weight↔volume, never "1 onion"↔grams.
 - **Cook day vs eat day:** a planned meal is ONE cook (date + portions made) with a list of eat days. The shopping list will only use the cook day, so leftovers can't be counted twice. You can't eat more portions than were made, or eat before the cook day.
 - **Shopping list:** only meals *cooked* in the chosen dates, scaled by portions made ÷ recipe serves. Same food is added up only when the units are the same kind; "Onion" and "Onions" are different names (not guessed), so the recipe form suggests names already used. Tins/packs/whole items and g/ml round **up**. Cupboard subtraction follows the same unit rule; anything it can't compare is flagged, not guessed. Meals whose recipe was deleted are reported at the top. Ticks are kept in simple browser storage, and un-tick if the amount changes.
-- **Cupboard:** items are name + amount + unit, or "some" (amount unknown). Adding the same name in the same unit tops up the existing item; a different unit stays a separate line. Amounts don't go down automatically when you cook (yet).
+- **Cupboard:** items are name + amount + unit, or "some" (amount unknown). Adding the same name in the same unit tops up the existing item; a different unit stays a separate line. **Cooked it** takes the meal's scaled ingredients out (same unit rules; "some" items are flagged, not changed) and remembers what it took so it can be undone. **Done shopping** puts ticked items in the cupboard.
+- **Cooked meals** (with a `cooked` record) are left off the shopping list: their food was already bought and used.
+- **Wrap up** (top of Calendar, last 14 days): past meals not marked cooked, and cooked meals with spare portions ("Plan them" adds an eat day; "They've gone" sets portions made = portions eaten).
 - **Backups:** one JSON file with recipes, meals and cupboard. A restore checks the WHOLE file first and refuses it if anything is damaged (no half restores), then writes it all in one go. Both "Add to what's on this phone" (keeps the newest version of each item) and "Replace everything" keep a copy of the old data so the restore can be undone. A reminder banner shows if there's been no backup for 14 days.
 - **Dates:** stored as plain text like `2026-12-14`, so British Summer Time can't move a meal to the wrong day (tested).
 - **Data safety:** `db.js` only ever adds storage, never deletes it (v2 added `meals`, v3 added `cupboard`; each upgrade keeps existing data, tested). The app asks the browser to keep data permanently. Half-typed recipes are kept as drafts.

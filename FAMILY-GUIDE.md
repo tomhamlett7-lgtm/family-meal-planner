@@ -53,12 +53,26 @@ The shopping list then takes it off. When something runs out, tap it and choose 
 1. Tap **Shopping**.
 2. Pick **Rest of this week** or **Next week**. (Other dates: tap **More options**.)
 3. In the shop, tap each item as it goes in the trolley. It gets a tick and moves to the bottom.
-4. Check the **Check you have these** list (things like salt).
+4. When you're home, tap **Done shopping: put these in the cupboard**.
+5. Check the **Check you have these** list (things like salt).
 
 Good to know:
 - Only meals on their **🍳 cook day** count, so leftovers are never bought twice.
 - Tins and packs are rounded up (if recipes need 1½ tins, it says buy 2).
 - "Onion" and "Onions" count as different things. When adding recipes, pick the name the app suggests.
+
+## After cooking: tap "Cooked it"
+
+1. Tap the meal on the **Calendar**.
+2. Tap **🍳 Cooked it**. The food comes out of the Cupboard, and the meal comes off the shopping list.
+
+Pressed it by mistake? Tap **Undo: not cooked yet**.
+
+## Wrap up
+
+At the top of the Calendar you'll sometimes see **🧽 Wrap up**:
+- **Did you cook these?** Tap **Cooked it**, or **Change** if plans changed.
+- **Spare portions:** tap **Plan them** to pick a day to eat them (next week is fine), or **They've gone** if they're eaten or binned.
 
 ## Changing or deleting recipes
 

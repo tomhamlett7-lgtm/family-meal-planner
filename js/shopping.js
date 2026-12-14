@@ -59,7 +59,10 @@ export function buildShoppingList({ meals, recipes, cupboard = [], from, to }) {
   const asNeeded = new Map();   // 'salt' -> { name, sources }
   const problems = [];
 
-  const cooking = mealsCookedBetween(meals, from, to)
+  // Meals already marked "Cooked it" are skipped: their food was bought and used.
+  const inRange = mealsCookedBetween(meals, from, to);
+  const alreadyCooked = inRange.filter(m => m.cooked).length;
+  const cooking = inRange.filter(m => !m.cooked)
     .sort((a, b) => a.cookDate.localeCompare(b.cookDate));
 
   for (const meal of cooking) {
@@ -144,6 +147,7 @@ export function buildShoppingList({ meals, recipes, cupboard = [], from, to }) {
   const byName = (a, b) => a.name.localeCompare(b.name, 'en-GB');
   return {
     mealCount: cooking.length,
+    alreadyCooked,
     toBuy: toBuy.sort(byName),
     covered: covered.sort(byName),
     asNeeded: [...asNeeded.values()].sort(byName),

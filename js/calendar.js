@@ -4,7 +4,8 @@
 //   #calendar/add/DATE      pick a recipe to cook on DATE
 //   #calendar/meal/ID       change a planned meal (portions, leftovers, dates)
 
-import { getAll, get, put, remove } from './db.js';
+import { getAll, get, put, remove, applyChanges } from './db.js';
+import { cookMeal, uncookMeal, wrapUpItems, portionsLeftOver } from './wrapup.js';
 import { todayKey, startOfWeek, weekDays, weekLabel, shortDay, longDay, addDays, isKey, daysBetween } from './dates.js';
 import { newMeal, buildMeal, entriesForDay, MAX_PORTIONS } from './meal-model.js';
 import { esc, toast, confirmBox, refresh } from './ui.js';
@@ -64,6 +65,7 @@ function showWeek(main, monday, meals, recipes) {
     } else {
       sub = `Leftovers from ${shortDay(meal.cookDate)} · ${people(eatPortions)}`;
     }
+    if (cook && meal.cooked) sub = eat ? `✅ Cooked · ${people(eatPortions)} eat today` : '✅ Cooked';
     const label = `${cook ? 'Cook' : ''}${cook && eat ? ' and ' : ''}${eat ? 'eat' : ''} ${nameOf(meal)}`;
     return `
       <li>
@@ -84,6 +86,7 @@ function showWeek(main, monday, meals, recipes) {
       <p class="intro">${INTRO}</p>
     </header>
     ${backupReminderHtml(meals.length > 0 || recipes.length > 0)}
+    ${wrapUpHtml(meals, nameOf)}
 
     <nav class="week-nav" aria-label="Choose week">
       <a class="btn btn-secondary" href="#calendar/week/${addDays(monday, -7)}" aria-label="Previous week">‹</a>
@@ -106,6 +109,86 @@ function showWeek(main, monday, meals, recipes) {
           <a class="add-meal" href="#calendar/add/${key}">+ Add a meal</a>
         </section>`).join('')}
     </div>`;
+  bindWrapUp(main, meals);
+}
+
+// ---------- Wrap up (on the week page) ----------
+
+function wrapUpHtml(meals, nameOf) {
+  const { notCooked, spare } = wrapUpItems(meals, todayKey());
+  if (!notCooked.length && !spare.length) return '';
+  const day = m => shortDay(m.cookDate).split(' ')[0];
+  return `
+    <section class="panel wrapup" aria-label="Wrap up">
+      <h2>🧽 Wrap up</h2>
+      ${notCooked.length ? `
+        <p class="hint">Did you cook these? Tapping <strong>Cooked it</strong> takes the food out of the cupboard.</p>
+        <ul class="wrap-list">
+          ${notCooked.map(m => `
+            <li>
+              <span class="wrap-name">${esc(nameOf(m))} <span class="muted">${day(m)}</span></span>
+              <span class="wrap-actions">
+                <button type="button" class="btn btn-primary btn-small" data-cooked="${esc(m.id)}">Cooked it</button>
+                <a class="btn btn-ghost btn-small" href="#calendar/meal/${encodeURIComponent(m.id)}">Change</a>
+              </span>
+            </li>`).join('')}
+        </ul>` : ''}
+      ${spare.length ? `
+        <p class="hint">Spare portions: plan when to eat them (next week is fine), or say they’ve gone.</p>
+        <ul class="wrap-list">
+          ${spare.map(m => `
+            <li>
+              <span class="wrap-name">${esc(nameOf(m))} <span class="muted">${portionsWord(portionsLeftOver(m))} spare</span></span>
+              <span class="wrap-actions">
+                <a class="btn btn-secondary btn-small" href="#calendar/meal/${encodeURIComponent(m.id)}">Plan them</a>
+                <button type="button" class="btn btn-ghost btn-small" data-gone="${esc(m.id)}">They’ve gone</button>
+              </span>
+            </li>`).join('')}
+        </ul>` : ''}
+    </section>`;
+}
+
+function bindWrapUp(main, meals) {
+  main.querySelectorAll('[data-cooked]').forEach(btn => btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    await markCooked(meals.find(m => m.id === btn.dataset.cooked));
+  }));
+  main.querySelectorAll('[data-gone]').forEach(btn => btn.addEventListener('click', async () => {
+    const meal = meals.find(m => m.id === btn.dataset.gone);
+    // "Gone" = only the portions that were eaten were made. (Cooked meals don't affect shopping.)
+    const eaten = meal.portions - portionsLeftOver(meal);
+    await put('meals', { ...meal, portions: eaten, updatedAt: new Date().toISOString() });
+    refresh();
+    toast('Spare portions cleared', async () => { await put('meals', meal); refresh(); });
+  }));
+}
+
+// ---------- Cooked it / undo ----------
+
+async function markCooked(meal) {
+  const [recipe, cupboard] = await Promise.all([get('recipes', meal.recipeId), getAll('cupboard')]);
+  if (!recipe) {
+    // Recipe deleted: we can't know what was used, so just mark it.
+    await put('meals', { ...meal, cooked: { at: new Date().toISOString(), taken: [], check: [] } });
+    refresh();
+    toast('Marked as cooked');
+    return;
+  }
+  const res = cookMeal(meal, recipe, cupboard);
+  const cookedMeal = { ...meal, cooked: res.cooked, updatedAt: new Date().toISOString() };
+  await applyChanges({ put: { cupboard: res.put, meals: [cookedMeal] }, remove: { cupboard: res.remove } });
+  refresh();
+  const n = res.cooked.taken.length;
+  toast(n ? `Cooked! Took ${n} thing${n === 1 ? '' : 's'} out of the cupboard` : 'Marked as cooked',
+    () => undoCooked(cookedMeal));
+}
+
+async function undoCooked(meal) {
+  const cupboard = await getAll('cupboard');
+  const res = uncookMeal(meal, cupboard);
+  await applyChanges({ put: { cupboard: res.put, meals: [{ ...meal, cooked: null, updatedAt: new Date().toISOString() }] } });
+  refresh();
+  toast('Not cooked yet: put the food back in the cupboard');
 }
 
 // ---------- Pick a recipe ----------
@@ -191,6 +274,22 @@ function eatRowHtml(eat) {
     </li>`;
 }
 
+function cookedHtml(meal) {
+  if (meal.cooked) {
+    const n = meal.cooked.taken.length;
+    return `
+      <div class="notice cooked-box">
+        <p><strong>✅ Cooked.</strong> ${n ? `Took ${n} thing${n === 1 ? '' : 's'} out of the cupboard.` : 'Nothing needed taking out of the cupboard.'}</p>
+        ${meal.cooked.check.length ? `<p>Check how much is left of: <strong>${esc(meal.cooked.check.join(', '))}</strong>, and update the Cupboard.</p>` : ''}
+        <button type="button" class="btn btn-ghost btn-block" id="uncook">Undo: not cooked yet</button>
+      </div>`;
+  }
+  if (meal.cookDate > todayKey()) return '';
+  return `
+    <button type="button" class="btn btn-primary btn-block" id="cooked">🍳 Cooked it</button>
+    <p class="hint">Takes the food for this meal out of the Cupboard.</p>`;
+}
+
 function showMeal(main, meal, recipe) {
   const name = recipe?.name ?? meal.recipeName;
   const back = weekHref(meal.cookDate);
@@ -202,6 +301,7 @@ function showMeal(main, meal, recipe) {
       ${recipe ? `<p class="intro">Recipe feeds ${recipe.serves}. <a href="#recipes/view/${encodeURIComponent(recipe.id)}">See recipe</a></p>`
                : '<p class="notice">This recipe has been deleted, so it can’t go on the shopping list.</p>'}
     </header>
+    ${cookedHtml(meal)}
 
     <form id="meal-form" novalidate>
       <div id="form-errors" class="errors" role="alert" tabindex="-1" hidden></div>
@@ -336,6 +436,14 @@ function showMeal(main, meal, recipe) {
       await put('meals', meal);
       refresh();
     });
+  });
+
+  main.querySelector('#cooked')?.addEventListener('click', async e => {
+    e.target.disabled = true;
+    await markCooked(meal);
+  });
+  main.querySelector('#uncook')?.addEventListener('click', async () => {
+    await undoCooked(meal);
   });
 
   updateSummary();

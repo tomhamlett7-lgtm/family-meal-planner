@@ -2,10 +2,11 @@
 //   #shopping              rest of this week (today to Sunday)
 //   #shopping/FROM/TO      any dates, e.g. #shopping/2026-12-21/2026-12-27
 
-import { getAll } from './db.js';
+import { getAll, applyChanges } from './db.js';
+import { addToCupboard } from './wrapup.js';
 import { todayKey, startOfWeek, addDays, shortDay, isKey } from './dates.js';
 import { buildShoppingList, qtyText } from './shopping.js';
-import { esc } from './ui.js';
+import { esc, toast, refresh } from './ui.js';
 
 const INTRO = 'What to buy for the meals you’ve planned, minus what’s already in the cupboard.';
 
@@ -38,10 +39,10 @@ export async function showShopping(main, parts) {
   if (location.hash !== startHash) return;
   const list = buildShoppingList({ meals, recipes, cupboard, from, to });
 
-  render(main, list, from, to);
+  render(main, list, from, to, cupboard);
 }
 
-function render(main, list, from, to) {
+function render(main, list, from, to, cupboard) {
   const ticks = loadTicks(from, to);
   const todo = list.toBuy.filter(i => !ticks.has(itemId(i)));
   const done = list.toBuy.filter(i => ticks.has(itemId(i)));
@@ -88,7 +89,7 @@ function render(main, list, from, to) {
       </form>
     </details>
 
-    <p class="range-label"><strong>${range}</strong> · ${list.mealCount} meal${list.mealCount === 1 ? '' : 's'} to cook</p>
+    <p class="range-label"><strong>${range}</strong> · ${list.mealCount} meal${list.mealCount === 1 ? '' : 's'} to cook${list.alreadyCooked ? ` <span class="muted">(${list.alreadyCooked} already cooked, so not included)</span>` : ''}</p>
 
     ${list.problems.length ? `
       <div class="errors"><p><strong>Heads up:</strong></p>
@@ -97,8 +98,9 @@ function render(main, list, from, to) {
     ${nothingToCook ? `
       <div class="empty">
         <p class="empty-icon" aria-hidden="true">🛒</p>
-        <p><strong>Nothing to cook in these dates.</strong></p>
-        <p>Add meals on the Calendar (on the day you’ll cook them), then come back here.</p>
+        ${list.alreadyCooked
+          ? '<p><strong>Everything in these dates is already cooked.</strong></p><p>Nothing to buy. Plan more meals on the Calendar.</p>'
+          : '<p><strong>Nothing to cook in these dates.</strong></p><p>Add meals on the Calendar (on the day you’ll cook them), then come back here.</p>'}
         <a class="btn btn-primary" href="#calendar/week/${startOfWeek(from)}">Go to Calendar</a>
       </div>` : `
       ${list.toBuy.length === 0 && !list.asNeeded.length ? '<p class="muted">Nothing to buy: you’ve got it all. 🎉</p>' : ''}
@@ -114,6 +116,8 @@ function render(main, list, from, to) {
       ${done.length ? `
         <h2>In the trolley (${done.length})</h2>
         <ul class="shop-list">${done.map(i => itemHtml(i, true)).join('')}</ul>
+        <button type="button" class="btn btn-primary btn-block" id="to-cupboard">Done shopping: put these in the cupboard</button>
+        <p class="hint">So the Cupboard knows what you’ve got. “Cooked it” on the Calendar takes it back out.</p>
         <button type="button" class="btn btn-ghost btn-block" id="untick">Untick everything</button>` : ''}
 
       ${list.covered.length ? `
@@ -139,13 +143,27 @@ function render(main, list, from, to) {
       if (ticks.has(id)) ticks.delete(id); else ticks.add(id);
       saveTicks(from, to, ticks);
       const y = window.scrollY;
-      render(main, list, from, to);
+      render(main, list, from, to, cupboard);
       window.scrollTo(0, y);
     });
   });
 
   main.querySelector('#untick')?.addEventListener('click', () => {
     saveTicks(from, to, new Set());
-    render(main, list, from, to);
+    render(main, list, from, to, cupboard);
+  });
+
+  main.querySelector('#to-cupboard')?.addEventListener('click', async e => {
+    e.target.disabled = true;
+    const res = addToCupboard(cupboard, done.map(i => ({ name: i.name, amount: i.buy.amount, unit: i.buy.unit })));
+    await applyChanges({ put: { cupboard: res.put } });
+    const oldTicks = new Set(ticks);
+    saveTicks(from, to, new Set());
+    refresh(); // the list now shows these as "already in the cupboard"
+    toast(`Put ${done.length} thing${done.length === 1 ? '' : 's'} in the cupboard`, async () => {
+      await applyChanges({ put: { cupboard: res.undo.put }, remove: { cupboard: res.undo.remove } });
+      saveTicks(from, to, oldTicks);
+      refresh();
+    });
   });
 }

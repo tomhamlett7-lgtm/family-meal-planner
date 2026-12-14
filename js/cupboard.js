@@ -4,9 +4,10 @@
 //   #cupboard/new/NAME/UNIT/AMOUNT    add, pre-filled (from "Check before you shop")
 //   #cupboard/edit/ID                 change or remove an item
 
-import { getAll, put, remove } from './db.js';
+import { getAll, put, remove, applyChanges } from './db.js';
 import { UNITS, formatAmount, formatQty } from './units.js';
-import { buildCupboardItem, findTopUp } from './cupboard-model.js';
+import { buildCupboardItem } from './cupboard-model.js';
+import { addToCupboard } from './wrapup.js';
 import { buildShoppingList, qtyText } from './shopping.js';
 import { todayKey, startOfWeek, addDays } from './dates.js';
 import { esc, toast, confirmBox, refresh } from './ui.js';
@@ -159,18 +160,19 @@ function showForm(main, item, items, names, prefill = {}) {
       errorsBox.focus();
       return;
     }
-    // New item that matches one we already have (same name AND unit)? Top it up.
-    const topUp = item ? null : findTopUp(items, saved);
-    if (topUp) {
-      const before = { ...topUp };
-      const merged = { ...topUp, amount: Math.round((topUp.amount + saved.amount) * 1e6) / 1e6, updatedAt: saved.updatedAt };
-      await put('cupboard', merged);
-      location.hash = '#cupboard';
-      toast(`Added to your ${merged.name}: now ${formatQty(merged.amount, merged.unit)}`, async () => {
-        await put('cupboard', before);
-        refresh();
-      });
-      return;
+    // New item that matches one we already have (same name, same kind of unit)? Top it up.
+    if (!item && saved.amount !== null) {
+      const res = addToCupboard(items, [saved]);
+      const merged = res.put[0];
+      if (items.some(i => i.id === merged.id)) { // it topped up an existing item
+        await applyChanges({ put: { cupboard: res.put } });
+        location.hash = '#cupboard';
+        toast(`Added to your ${merged.name}: now ${formatQty(merged.amount, merged.unit)}`, async () => {
+          await applyChanges({ put: { cupboard: res.undo.put }, remove: { cupboard: res.undo.remove } });
+          refresh();
+        });
+        return;
+      }
     }
     await put('cupboard', saved);
     location.hash = '#cupboard';

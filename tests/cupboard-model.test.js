@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCupboardItem, findTopUp } from '../js/cupboard-model.js';
+import { buildCupboardItem } from '../js/cupboard-model.js';
 import { buildShoppingList, qtyText } from '../js/shopping.js';
 
 test('saves an item with an amount', () => {
@@ -27,18 +27,6 @@ test('explains mistakes', () => {
 test('keeps the id when changing an item', () => {
   const { item } = buildCupboardItem({ name: 'Rice', amount: '1', unit: 'kg' }, { id: 'keep-me' });
   assert.equal(item.id, 'keep-me');
-});
-
-test('tops up an existing item only when name AND unit match', () => {
-  const items = [
-    { id: 'a', name: 'Chopped tomatoes', amount: 2, unit: 'tin' },
-    { id: 'b', name: 'Rice', amount: 500, unit: 'g' },
-    { id: 'c', name: 'Pasta', amount: null, unit: '' },
-  ];
-  assert.equal(findTopUp(items, { id: 'n', name: 'chopped TOMATOES', amount: 1, unit: 'tin' })?.id, 'a');
-  assert.equal(findTopUp(items, { id: 'n', name: 'Rice', amount: 1, unit: 'kg' }), null);   // kg vs g: separate
-  assert.equal(findTopUp(items, { id: 'n', name: 'Pasta', amount: 500, unit: 'g' }), null); // "some": separate
-  assert.equal(findTopUp(items, { id: 'n', name: 'Rice', amount: null, unit: '' }), null);
 });
 
 test('end to end: cupboard items saved by the form reduce the shopping list', () => {

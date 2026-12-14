@@ -78,6 +78,22 @@ export async function writeEverything(data, { replace }) {
   });
 }
 
+// Several changes in ONE go (all or nothing), e.g. mark a meal cooked AND update the cupboard.
+// changes = { put: { store: [items] }, remove: { store: [ids] } }
+export async function applyChanges(changes) {
+  const stores = [...new Set([...Object.keys(changes.put ?? {}), ...Object.keys(changes.remove ?? {})])];
+  if (!stores.length) return;
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(stores, 'readwrite');
+    for (const [store, items] of Object.entries(changes.put ?? {})) items.forEach(i => tx.objectStore(store).put(i));
+    for (const [store, ids] of Object.entries(changes.remove ?? {})) ids.forEach(id => tx.objectStore(store).delete(id));
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
 // Ask the browser not to clear our data when the phone is low on space.
 export async function requestPersistentStorage() {
   try {
