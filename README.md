@@ -98,6 +98,8 @@ Browsers won't let the app read other websites directly, so a tiny helper does i
 
 Cloudflare's menus change sometimes; if a button name differs, look for the closest match. If the app's web address ever changes, update `ALLOWED_ORIGINS` at the top of the helper and deploy again.
 
+**Our setup:** the Cloudflare project `family-meal-planner` is connected to this GitHub repo, so every push to `main` re-deploys the helper automatically. `wrangler.jsonc` makes sure only `worker/recipe-proxy.js` is deployed. **Don't delete that file**: without it, each push replaces the helper with the app's files and website import breaks ("Couldn't reach the recipe helper"). To change the helper, edit `worker/recipe-proxy.js` in the repo, not in the Cloudflare dashboard (dashboard edits get overwritten on the next push).
+
 ## Credits
 
 Photo reading uses [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0), included in `vendor/` with its licences.
